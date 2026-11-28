@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+(function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
+gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -13,6 +17,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <title>Rota &amp; Chuva</title>
 <meta name="description" content="Planeje sua viagem de moto vendo a chance de chuva em cada trecho da rota, no horário em que você vai passar por ele.">
 <meta name="theme-color" content="#1d2126">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rota &amp; Chuva">
 <meta name="google-adsense-account" content="ca-pub-6470572515578345">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -821,6 +829,12 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
 .mapctl button.on{background:var(--ink);color:var(--panel)}
 .radarinfo{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;color:var(--muted)}
 .blocked{position:absolute;z-index:960;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;background:var(--panel);border:2px solid var(--r3);border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.recent{display:flex;flex-wrap:wrap;gap:6px}
+.recent button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13.5px;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent button small{color:var(--muted);margin-left:6px;font-size:12px}
+.recent button.cached::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--r0);margin-right:6px;vertical-align:1px}
+.offpill{background:var(--asphalt);color:#fff;border:2px solid var(--amber);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.offnote{background:var(--field);border-left:4px solid var(--amber);border-radius:6px;padding:8px 12px;font-size:14px}
 .loading{position:absolute;z-index:950;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--asphalt);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;display:flex;gap:10px;align-items:center}
 .spin{width:16px;height:16px;border:2px solid #ffffff55;border-top-color:var(--amber);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -891,6 +905,11 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
         </div>
       </div>
       <div class="err" id="err" hidden></div>
+      <div class="field" id="recent-wrap" hidden>
+        <span class="label">Rotas recentes</span>
+        <div class="recent" id="recent"></div>
+        <button type="button" class="ghost" id="clearhist">Apagar histórico deste aparelho</button>
+      </div>
       <a class="ghost" href="dicas-chuva.html" style="text-decoration:none">Vai pegar chuva? Veja as dicas para pilotar com segurança</a>
       <button type="submit" class="go" id="go">Ver chuva na rota</button>
     </form>
@@ -899,6 +918,7 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
 
     <section class="section" id="result" hidden>
       <span class="label" id="res-title">Sua viagem</span>
+      <div class="offnote" id="offnote" hidden role="status"></div>
       <div class="summary">
         <div class="stat"><div class="v" id="s-dist">–</div><div class="k">distância</div></div>
         <div class="stat"><div class="v" id="s-time">–</div><div class="k">tempo estimado</div></div>
@@ -935,7 +955,7 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
     <div class="adwrap" id="ad-bottom" hidden><div class="ad rect" data-adslot="bottom" role="note" aria-label="Espaço de anúncio"><div><b>Anúncio · retângulo 300×250</b>Espaço reservado para AdSense</div></div></div>
 
     <footer class="attr">
-      <nav class="sitelinks" aria-label="Páginas do site"><a href="dicas-chuva.html">Dicas para pilotar na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a></nav>
+      <nav class="sitelinks" aria-label="Páginas do site"><a href="dicas-chuva.html">Dicas para pilotar na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a><button type="button" class="ghost" id="install" hidden style="font-size:14px;font-weight:600">Instalar o app</button></nav>
       <span>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, estilo © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Rotas: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>. Busca: <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> / Nominatim. Previsão: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>.</span>
     </footer>
   </aside>
@@ -947,6 +967,7 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
       <div data-langsel class="light lang-mobile"></div>
       <button type="button" id="radar" aria-pressed="false">Radar de chuva</button>
       <span class="radarinfo" id="radarinfo" hidden></span>
+      <span class="offpill" id="offpill" hidden role="status"></span>
     </div>
     <div class="blocked" id="blocked" hidden role="alert"><b>O mapa não conseguiu carregar.</b> Verifique sua internet. Se você abriu a página dentro do Claude, ela fica bloqueada: baixe o arquivo e abra no Chrome, Edge ou Safari.</div>
     <button type="button" class="micfab" id="micfab" aria-label="Falar a rota"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
@@ -973,7 +994,68 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const store={get(k){try{return JSON.parse(localStorage.getItem("rc_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("rc_"+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem("rc_"+k))}catch(e){return null}},set(k,v){try{localStorage.setItem("rc_"+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem("rc_"+k)}catch(e){}}};
+
+/* ---------- Dados no aparelho ----------
+   localStorage (rc_*): última rota, histórico (rc_hist), preferências (rc_prefs), escolha de cookies (rc_consent).
+   IndexedDB "rota-chuva": rota completa + previsão das últimas rotas, para abrir sem internet. Nada disso vai para servidor nosso. */
+const prefs=Object.assign({speak:true,radar:true},store.get("prefs")||{});
+const savePrefs=()=>store.set("prefs",prefs);
+const HIST_MAX=8;
+const DB=(()=>{let p=null;
+  function open(){if(p)return p;p=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error("idb"));const r=indexedDB.open("rota-chuva",1);
+    r.onupgradeneeded=()=>r.result.createObjectStore("routes",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});p.catch(()=>{p=null});return p}
+  async function tx(mode,fn){const db=await open();return new Promise((ok,no)=>{const t=db.transaction("routes",mode),st=t.objectStore("routes");const rq=fn(st);
+    t.oncomplete=()=>ok(rq&&rq.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}
+  return {put:v=>tx("readwrite",st=>st.put(v)),get:id=>tx("readonly",st=>st.get(id)),all:()=>tx("readonly",st=>st.getAll()),
+    del:id=>tx("readwrite",st=>st.delete(id)),clear:()=>tx("readwrite",st=>st.clear())};
+})();
+const routeId=(a,b)=>[a.lat,a.lon,b.lat,b.lon].map(x=>(+x).toFixed(3)).join(",");
+const fmtStamp=ms=>{const d=new Date(ms),t=new Date();return (d.toDateString()===t.toDateString()?"":pad(d.getDate())+"/"+pad(d.getMonth()+1)+" ")+hm(d)};
+async function saveOffline(L){
+  const id=routeId(L.a,L.b),at=L.at;
+  const hist=(store.get("hist")||[]).filter(h=>h.id!==id);
+  hist.unshift({id,orig:$("orig").value,dest:$("dest").value,a:L.a,b:L.b,at,km:Math.round(L.rt.distance/1000)});
+  const drop=hist.splice(HIST_MAX);
+  store.set("hist",hist);
+  try{await DB.put({id,a:L.a,b:L.b,orig:$("orig").value,dest:$("dest").value,rt:L.rt,g:L.g,hs:L.hs,at});
+    for(const d of drop)await DB.del(d.id)}catch(e){}
+  renderRecent();
+}
+async function findOffline(){
+  const hist=store.get("hist")||[];
+  let id=picked.orig&&picked.dest?routeId(picked.orig,picked.dest):null;
+  if(!id){const o=$("orig").value.trim(),d=$("dest").value.trim();const h=hist.find(h=>h.orig===o&&h.dest===d);if(h)id=h.id}
+  if(!id)return null;
+  try{return (await DB.get(id))||null}catch(e){return null}
+}
+let cachedIds=new Set();
+async function renderRecent(){
+  const hist=store.get("hist")||[],box=$("recent");box.innerHTML="";
+  try{cachedIds=new Set((await DB.all()).map(r=>r.id))}catch(e){}
+  hist.slice(0,5).forEach(h=>{const b=document.createElement("button");b.type="button";
+    const short=t=>(t||"").split(" — ")[0];
+    b.textContent=short(h.orig)+" → "+short(h.dest);
+    const sm=document.createElement("small");sm.textContent=h.km+" km";b.appendChild(sm);
+    if(cachedIds.has(h.id)){b.classList.add("cached");b.title="Salva no aparelho em "+fmtStamp(h.at)+": abre mesmo sem internet"}
+    b.addEventListener("click",()=>{picked.orig=h.a;picked.dest=h.b;$("orig").value=h.orig;$("dest").value=h.dest;track("recent_route");run()});
+    box.appendChild(b)});
+  $("recent-wrap").hidden=!hist.length;
+}
+$("clearhist").addEventListener("click",async()=>{store.del("hist");store.del("last");try{await DB.clear()}catch(e){}renderRecent();track("history_clear")});
+
+/* ---------- Sem internet ---------- */
+function setOffline(L){
+  const pill=$("offpill"),note=$("offnote");
+  if(L&&L.cached){
+    pill.textContent=(navigator.onLine?"Dados salvos de ":"Offline · dados de ")+fmtStamp(L.at);pill.hidden=false;
+    note.textContent="Sem conexão. Mostrando a rota e a previsão salvas em "+fmtStamp(L.at)+". A previsão pode ter mudado desde então.";note.hidden=false;
+  }else if(!navigator.onLine){
+    pill.textContent=L?"Offline · dados de "+fmtStamp(L.at):"Sem internet";pill.hidden=false;note.hidden=true;
+  }else{pill.hidden=true;note.hidden=true}
+}
+addEventListener("offline",()=>setOffline(last));
+addEventListener("online",()=>{setOffline(last);if(last&&last.cached)run({silent:true})});
 
 /* ---------- Mapa ---------- */
 const dark=()=>document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -1023,7 +1105,8 @@ function setBase(){
   const p=PROVIDERS[prov](dark());tLoad=0;tErr=0;
   base=L.tileLayer(p.url,Object.assign({maxZoom:19},p.o)).addTo(map);
   base.on("tileload",()=>{tLoad++;$("blocked").hidden=true});
-  base.on("tileerror",()=>{tErr++;
+  base.on("tileerror",()=>{if(!navigator.onLine)return;/* sem internet: não troca de servidor, usa as imagens salvas */
+    tErr++;
     if(tErr>=4&&tErr>tLoad*2){if(prov<PROVIDERS.length-1){prov++;setBase()}else showBlocked()}});
   base.bringToBack();
 }
@@ -1050,16 +1133,19 @@ function fmtPhoton(f){
   const sub=[p.name&&p.street?p.street:null,p.district,p.city!==main?p.city:null,p.state,p.country].filter(Boolean).join(" · ");
   return {main,sub,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]};
 }
+/* fetch com limite de tempo: com sinal fraco na estrada, não fica esperando para sempre */
+function fetchT(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))}
+const isNetErr=e=>e instanceof TypeError||(e&&e.name==="AbortError")||!navigator.onLine;
 async function geocode(q){
   const c=map.getCenter();
   try{
-    const r=await fetch("https://photon.komoot.io/api/?limit=6&q="+encodeURIComponent(q)+"&lat="+c.lat.toFixed(3)+"&lon="+c.lng.toFixed(3));
+    const r=await fetchT("https://photon.komoot.io/api/?limit=6&q="+encodeURIComponent(q)+"&lat="+c.lat.toFixed(3)+"&lon="+c.lng.toFixed(3));
     if(!r.ok) throw 0;
     const j=await r.json();
     const out=(j.features||[]).map(fmtPhoton).filter(x=>x.main);
     if(out.length) return out;
   }catch(e){}
-  const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q="+encodeURIComponent(q));
+  const r=await fetchT("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=pt-BR&q="+encodeURIComponent(q));
   if(!r.ok) throw new Error("busca");
   const j=await r.json();
   return j.map(x=>{const parts=x.display_name.split(", ");return {main:parts[0],sub:parts.slice(1,4).join(" · "),lat:+x.lat,lon:+x.lon}});
@@ -1158,7 +1244,7 @@ function buildSegments(coords,durs,total){
 /* ---------- APIs ---------- */
 async function route(a,b){
   const u="https://router.project-osrm.org/route/v1/driving/"+a.lon+","+a.lat+";"+b.lon+","+b.lat+"?overview=full&geometries=geojson&annotations=duration";
-  const r=await fetch(u);
+  const r=await fetchT(u);
   if(!r.ok) throw new Error("O serviço de rotas não respondeu (código "+r.status+"). Tente de novo em alguns segundos.");
   const j=await r.json();
   if(j.code!=="Ok"||!j.routes?.length) throw new Error("Não encontramos uma rota de carro/moto entre esses dois pontos.");
@@ -1169,7 +1255,7 @@ async function route(a,b){
 async function forecast(points){
   const lat=points.map(p=>p[1].toFixed(3)).join(","),lon=points.map(p=>p[0].toFixed(3)).join(",");
   const u="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&hourly=precipitation_probability,precipitation,temperature_2m,wind_gusts_10m,weather_code&timeformat=unixtime&timezone=GMT&forecast_days=4&wind_speed_unit=kmh";
-  const r=await fetch(u);
+  const r=await fetchT(u,20000);
   if(!r.ok) throw new Error("A previsão do tempo não respondeu (código "+r.status+"). Tente de novo.");
   let j=await r.json();
   if(!Array.isArray(j)) j=[j];
@@ -1197,34 +1283,86 @@ async function resolvePlace(key){
 }
 async function run(opts={}){
   showErr("");$("go").disabled=true;
+  let dep;
   try{
-    loading("Procurando endereços…");
-    const a=await resolvePlace("orig"),b=await resolvePlace("dest");
-    const dep=new Date($("when").value||Date.now());
+    dep=new Date($("when").value||Date.now());
     if(isNaN(dep)) throw new Error("Escolha um horário de saída válido.");
     if(dep-Date.now()>3*864e5) throw new Error("A previsão por trecho cobre os próximos 3 dias. Escolha uma saída mais próxima.");
-    loading("Traçando a rota…");
-    const rt=await route(a,b);
-    const g=buildSegments(rt.coords,rt.durs,rt.duration);
-    const scale=rt.duration/(g.T||rt.duration);
-    const dk=rt.distance/(g.D||rt.distance);
-    g.segs.forEach(s=>{s.tOff*=scale;s.kmA*=dk;s.kmB*=dk});
-    loading("Buscando previsão de "+g.segs.length+" trechos…");
-    const hs=await forecast(g.segs.map(s=>s.mid));
-    last={a,b,rt,g,hs,dep};
-    store.set("last",{orig:$("orig").value,dest:$("dest").value,a,b});
-    render(last);
+    let cached=null;
+    /* Sem internet: vai direto para a cópia salva no aparelho */
+    if(!navigator.onLine){cached=await findOffline();if(!cached)throw Object.assign(new Error("Sem internet, e essa rota não está salva neste aparelho. Escolha uma das rotas recentes marcadas com ponto verde, ou tente de novo quando a conexão voltar."),{offline:true})}
+    if(!cached){
+      try{
+        loading("Procurando endereços…");
+        const a=await resolvePlace("orig"),b=await resolvePlace("dest");
+        loading("Traçando a rota…");
+        const rt=await route(a,b);
+        const g=buildSegments(rt.coords,rt.durs,rt.duration);
+        const scale=rt.duration/(g.T||rt.duration);
+        const dk=rt.distance/(g.D||rt.distance);
+        g.segs.forEach(s=>{s.tOff*=scale;s.kmA*=dk;s.kmB*=dk});
+        loading("Buscando previsão de "+g.segs.length+" trechos…");
+        const hs=await forecast(g.segs.map(s=>s.mid));
+        last={a,b,rt,g,hs,dep,at:Date.now(),cached:false};
+      }catch(e){
+        /* Conexão caiu ou serviço fora do ar: usa a cópia salva dessa rota, se houver */
+        cached=await findOffline();
+        if(!cached) throw e;
+      }
+    }
+    if(cached){
+      last={a:cached.a,b:cached.b,rt:cached.rt,g:cached.g,hs:cached.hs,dep,at:cached.at,cached:true};
+      picked.orig=cached.a;picked.dest=cached.b;$("orig").value=cached.orig;$("dest").value=cached.dest;
+      track("offline_route");
+    }
+    store.set("last",{orig:$("orig").value,dest:$("dest").value,a:last.a,b:last.b});
+    render(last);setOffline(last);
+    if(!last.cached){saveOffline(last);prefetchTiles(last.rt.coords)}
     if(!opts.silent&&innerWidth<=820){setTimeout(()=>{const r=$("result");scrollTo({top:r.getBoundingClientRect().top+scrollY-innerHeight*0.46-8,behavior:"smooth"})},400)}
-    if(!opts.silent){calcCount++;store.set("calcs",calcCount);if(calcCount%3===0&&!ADSENSE_ON&&!opts.voice)interstitial()}
+    if(!opts.silent){calcCount++;store.set("calcs",calcCount);if(calcCount%3===0&&!ADSENSE_ON&&!opts.voice&&!last.cached)interstitial()}
     if(opts.voice&&$("speakon").checked) speakSummary(last);
     return true;
   }catch(e){
-    if(e instanceof TypeError){showErr("Não foi possível acessar os serviços de mapa e previsão. Verifique sua internet. Se a página estiver aberta dentro do Claude, baixe o arquivo e abra no Chrome, Edge ou Safari.");showBlocked()}
+    if(e.offline) showErr(e.message);
+    else if(isNetErr(e)){showErr("Sem conexão com os serviços de mapa e previsão, e essa rota não está salva neste aparelho. "+(navigator.onLine?"Verifique sua internet. Se a página estiver aberta dentro do Claude, baixe o arquivo e abra no Chrome, Edge ou Safari.":"As rotas recentes com ponto verde abrem sem internet."));if(navigator.onLine)showBlocked()}
     else showErr(e.message||"Algo deu errado. Verifique sua conexão e tente de novo.");
     if(opts.voice&&$("speakon").checked) say(T().fail);
     return false;
   }
   finally{loading("");$("go").disabled=false}
+}
+
+/* ---------- Mapa sem internet: baixa as imagens do mapa ao longo da rota ----------
+   O service worker guarda as imagens; aqui só pedimos as que cobrem a rota (zoom da rota inteira até 14).
+   Não baixa no OpenStreetMap (a política dele proíbe download em massa) nem com "economia de dados" ligada. */
+const TILE_MAX=700;
+function prefetchTiles(coords){
+  try{
+    if(!navigator.serviceWorker||!navigator.serviceWorker.controller||prov>=3||!navigator.onLine)return;
+    const cn=navigator.connection;if(cn&&(cn.saveData||/2g/.test(cn.effectiveType||"")))return;
+    const bnds=L.latLngBounds(coords.map(p=>[p[1],p[0]]));
+    const z0=Math.max(5,Math.min(12,map.getBoundsZoom(bnds)-1));
+    const urls=[],seen=new Set();
+    const tx=(lon,z)=>(lon+180)/360*2**z;
+    const ty=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+    for(let z=z0;z<=14;z++){
+      const set=new Set(),ring=z<=z0+2?1:0,n=2**z;
+      for(let i=0;i<coords.length;i++){
+        const p=coords[i],q=coords[Math.min(i+1,coords.length-1)];
+        const x0=tx(p[0],z),y0=ty(p[1],z),x1=tx(q[0],z),y1=ty(q[1],z);
+        const st=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2));
+        for(let k=0;k<st;k++){const x=Math.floor(x0+(x1-x0)*k/st),y=Math.floor(y0+(y1-y0)*k/st);
+          for(let dx=-ring;dx<=ring;dx++)for(let dy=-ring;dy<=ring;dy++){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)set.add(X+"/"+Y)}}
+      }
+      if(urls.length+set.size>TILE_MAX)break;
+      set.forEach(k=>{const [x,y]=k.split("/").map(Number);
+        const u=L.Util.template(base._url,L.extend({},base.options,{r:L.Browser.retina?"@2x":"",s:base._getSubdomain({x,y}),x,y,z}));
+        if(!seen.has(u)){seen.add(u);urls.push(u)}});
+    }
+    let i=0;const next=()=>{if(i>=urls.length||!navigator.onLine)return;const u=urls[i++];
+      fetch(u,{mode:"cors",credentials:"omit"}).catch(()=>{}).finally(next)};
+    for(let k=0;k<4;k++)next();
+  }catch(e){}
 }
 $("form").addEventListener("submit",e=>{e.preventDefault();run()});
 
@@ -1513,6 +1651,8 @@ function toggleListen(){
   try{showErr("");rec.start()}catch(e){setMic(false);noSR()}
 }
 $("mic").addEventListener("click",toggleListen);
+$("speakon").checked=prefs.speak!==false;
+$("speakon").addEventListener("change",()=>{prefs.speak=$("speakon").checked;savePrefs()});
 $("micfab").addEventListener("click",toggleListen);
 
 /* ---------- Intersticial simulado ---------- */
@@ -1523,9 +1663,11 @@ function interstitial(){
 $("modalclose").addEventListener("click",()=>{$("modal").hidden=true});
 
 /* ---------- Radar RainViewer ---------- */
-async function toggleRadar(){
+async function toggleRadar(auto){
   const btn=$("radar");
-  if(radarLayer){map.removeLayer(radarLayer);radarLayer=null;btn.classList.remove("on");btn.setAttribute("aria-pressed","false");$("radarinfo").hidden=true;return}
+  if(radarLayer){map.removeLayer(radarLayer);radarLayer=null;btn.classList.remove("on");btn.setAttribute("aria-pressed","false");$("radarinfo").hidden=true;
+    if(!auto){prefs.radar=false;savePrefs()}return}
+  if(!auto){prefs.radar=true;savePrefs()}
   try{
     btn.textContent="Carregando radar…";
     const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");const j=await r.json();
@@ -1533,12 +1675,12 @@ async function toggleRadar(){
     radarLayer=L.tileLayer(j.host+fr.path+"/256/{z}/{x}/{y}/2/1_1.png",{opacity:0.65,maxNativeZoom:7,maxZoom:19,zIndex:400,attribution:'Radar © <a href="https://www.rainviewer.com">RainViewer</a>'}).addTo(map);
     btn.classList.add("on");btn.setAttribute("aria-pressed","true");
     $("radarinfo").textContent="Radar de "+hm(new Date(fr.time*1000));$("radarinfo").hidden=false;
-  }catch(e){showErr("O radar de chuva não está disponível agora.")}
+  }catch(e){if(!auto)showErr(navigator.onLine?"O radar de chuva não está disponível agora.":"O radar de chuva precisa de internet.")}
   finally{btn.textContent="Radar de chuva"}
 }
-$("radar").addEventListener("click",toggleRadar);
-/* Radar ligado por padrão */
-toggleRadar();
+$("radar").addEventListener("click",()=>toggleRadar(false));
+/* Radar ligado por padrão (a não ser que a pessoa tenha desligado); sem internet não tenta */
+if(prefs.radar!==false&&navigator.onLine)toggleRadar(true);
 
 /* ---------- Estado inicial ---------- */
 const saved=store.get("last");
@@ -1549,8 +1691,21 @@ else{
   picked.dest={main:"Santos",sub:"SP",lat:-23.9608,lon:-46.3336};
 }
 run({silent:true});
+renderRecent();
+
+/* ---------- App instalável (PWA) e modo sem internet ---------- */
+if("serviceWorker" in navigator&&window.isSecureContext&&location.protocol.startsWith("http")){
+  addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+  /* Na primeira visita o service worker assume depois que a rota já carregou: baixa o mapa dessa rota agora */
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(last&&!last.cached)prefetchTiles(last.rt.coords)});
+}
+let installEvt=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("install").hidden=false});
+$("install").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice.catch(()=>null);track("pwa_install",{outcome:r&&r.outcome});installEvt=null;$("install").hidden=true});
+addEventListener("appinstalled",()=>{$("install").hidden=true});
 })();
 </script>
+<script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>
 </html>
