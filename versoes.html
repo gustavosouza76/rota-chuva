@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+(function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
+gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -9,6 +13,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Versões · Rota &amp; Chuva</title>
 <meta name="description" content="Histórico de versões do Rota & Chuva: datas, melhorias, erros corrigidos e problemas conhecidos.">
@@ -60,8 +65,26 @@ small{color:var(--muted)}
 <h1>Versões</h1>
 <p class="lead">O que mudou em cada versão do Rota &amp; Chuva: melhorias, erros corrigidos e problemas que já conhecemos.</p>
 
+<article class="ver" id="v2.1">
+<header><h2>Versão 2.1</h2><span class="tag">Atual</span><span class="date">28 de novembro de 2026</span></header>
+<h3>Melhorias</h3>
+<ul>
+<li><strong>Funciona sem internet:</strong> as últimas 8 rotas consultadas ficam salvas no aparelho, com o traçado, a previsão por trecho e as imagens do mapa ao longo do caminho. Se a conexão cair na estrada, o app mostra a rota e a chuva prevista com o aviso “Offline · dados de HH:MM”. Quando a internet volta, atualiza sozinho.</li>
+<li><strong>Rotas recentes:</strong> as últimas rotas aparecem abaixo do horário de saída, para repetir com um toque. As que têm ponto verde abrem mesmo sem internet.</li>
+<li><strong>Lembra suas preferências:</strong> leitura em voz alta e radar ficam do jeito que você deixou.</li>
+<li><strong>Instale como aplicativo:</strong> no Android (Chrome), o botão “Instalar o app” no rodapé coloca o Rota &amp; Chuva na tela inicial, em tela cheia. No iPhone, use Compartilhar › Adicionar à Tela de Início.</li>
+<li><strong>Aviso de cookies (LGPD):</strong> na primeira visita você escolhe entre “Aceitar todos” e “Só os essenciais”. Dá para mudar a escolha ou apagar todos os seus dados deste aparelho na página de <a href="privacidade.html#cookies">Privacidade</a>.</li>
+</ul>
+<h3>Problemas conhecidos</h3>
+<ul>
+<li>Sem internet, só dá para abrir rotas já consultadas antes. O radar de chuva e a busca de endereços precisam de conexão.</li>
+<li>O mapa sem internet mostra os níveis de zoom salvos ao longo da rota. Fora do caminho ou muito perto, pode aparecer em branco.</li>
+<li>A previsão salva não se atualiza sem internet: quanto mais antiga, menos confiável.</li>
+</ul>
+</article>
+
 <article class="ver" id="v2.0">
-<header><h2>Versão 2.0</h2><span class="tag">Atual</span><span class="date">28 de novembro de 2026</span></header>
+<header><h2>Versão 2.0</h2><span class="date">28 de novembro de 2026</span></header>
 <h3>Melhorias</h3>
 <ul>
 <li><strong>Comando de voz:</strong> botão grande de microfone, fácil de tocar até de luva. Diga, por exemplo, “de Campinas até Santos, saindo às 7”. Se você disser só o destino, a saída é a sua localização.</li>
@@ -124,7 +147,8 @@ small{color:var(--muted)}
 <a class="cta" href="./">Planejar minha rota</a>
 </main>
 <footer><div class="bar"><span>Rota &amp; Chuva · previsão de chuva por trecho para quem anda de moto</span>
-<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a></nav></div></footer>
+<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
+<script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>
 </html>
