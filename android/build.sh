@@ -13,8 +13,9 @@ VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xm
 
 aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A assets -I "$ANDROID_JAR" -F "$OUT/unsigned.apk"
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/obj" \
-  $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
+  $(find src stubs "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
 [ -n "$(find "$OUT/obj" -name MainActivity.class)" ] || { echo "javac falhou"; exit 1; }
+rm -rf "$OUT/obj/android"   # stubs da API 24 não vão para o APK
 dalvik-exchange --dex --min-sdk-version=23 --output="$OUT/dex/classes.dex" "$OUT/obj"
 ( cd "$OUT/dex" && aapt add -k ../unsigned.apk classes.dex >/dev/null )
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"

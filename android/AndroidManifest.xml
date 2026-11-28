@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.gustavosouza76.rotachuva"
-    android:versionCode="1"
-    android:versionName="2.0-teste">
+    android:versionCode="2"
+    android:versionName="2.1-teste">
 
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
 

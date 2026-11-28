@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
@@ -18,6 +19,8 @@ import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -30,6 +33,9 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -47,7 +53,7 @@ public class MainActivity extends Activity {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/2.0";
+    static final String UA_SUFFIX = " RotaChuvaApp/2.1";
 
     static final int REQ_LOCATION = 1;
     static final int REQ_AUDIO = 2;
@@ -62,7 +68,7 @@ public class MainActivity extends Activity {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/2.0";
+    volatile String userAgent = "RotaChuvaApp/2.1";
 
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
@@ -105,6 +111,19 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new NativeBridge(), "RCNative");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
+
+        // Service worker do site (modo sem internet): Android 7+.
+        if (Build.VERSION.SDK_INT >= 24) {
+            ServiceWorkerController swc = ServiceWorkerController.getInstance();
+            swc.getServiceWorkerWebSettings().setAllowContentAccess(false);
+            swc.getServiceWorkerWebSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
+            swc.setServiceWorkerClient(new ServiceWorkerClient() {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) {
+                    return intercept(r, false);
+                }
+            });
+        }
 
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
@@ -178,18 +197,7 @@ public class MainActivity extends Activity {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-            Uri u = r.getUrl();
-            String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
-            for (String b : BLOCKED_HOSTS) {
-                if (host.equals(b)) {
-                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
-                }
-            }
-            if (r.isForMainFrame() && "GET".equals(r.getMethod()) && isInternal(u)) {
-                String p = u.getPath() == null ? "/" : u.getPath();
-                if (p.endsWith("/") || p.endsWith(".html")) return fetchWithBridge(u.toString(), r.getRequestHeaders());
-            }
-            return null;
+            return intercept(r, r.isForMainFrame());
         }
 
         @Override
@@ -198,15 +206,63 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Baixa a página do site e injeta a ponte de voz no topo do <head>. */
-    WebResourceResponse fetchWithBridge(String url, Map<String, String> reqHeaders) {
+    static boolean isPage(Uri u) {
+        String p = u.getPath() == null ? "/" : u.getPath();
+        return p.endsWith("/") || p.endsWith(".html");
+    }
+
+    static boolean isBlocked(Uri u) {
+        String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
+        for (String b : BLOCKED_HOSTS) if (host.equals(b)) return true;
+        return false;
+    }
+
+    /**
+     * Usado pelo WebView e pelo service worker do site.
+     * - Anúncios do AdSense: bloqueados.
+     * - Páginas do site: baixadas aqui para injetar a ponte de voz; a cópia fica guardada no
+     *   aparelho e é usada quando não há internet.
+     */
+    WebResourceResponse intercept(WebResourceRequest r, boolean mainFrame) {
+        Uri u = r.getUrl();
+        if (isBlocked(u)) return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+        if (!"GET".equals(r.getMethod()) || !isInternal(u) || !isPage(u)) return null;
+        String html = fetchPage(u);
+        if (html != null) savePage(u, html);
+        else html = loadPage(u);
+        if (html == null) return null; // o WebView / service worker seguem sozinhos
+        return htmlResponse(inject(html));
+    }
+
+    String inject(String html) {
+        String inject = "<script>" + bridgeJs + "</script>" + AD_CSS;
+        int head = html.toLowerCase(Locale.ROOT).indexOf("<head");
+        int at = head >= 0 ? html.indexOf('>', head) + 1 : 0;
+        return html.substring(0, at) + inject + html.substring(at);
+    }
+
+    static WebResourceResponse htmlResponse(String html) {
+        Map<String, String> h = new HashMap<String, String>();
+        h.put("Cache-Control", "no-cache");
+        h.put("Access-Control-Allow-Origin", "*");
+        try {
+            return new WebResourceResponse("text/html", "utf-8", 200, "OK", h,
+                    new ByteArrayInputStream(html.getBytes("UTF-8")));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    String fetchPage(Uri u) {
         HttpURLConnection c = null;
         try {
+            String url = u.toString();
             c = (HttpURLConnection) new URL(url).openConnection();
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(20000);
+            c.setConnectTimeout(5000);
+            c.setReadTimeout(8000);
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", userAgent);
+            c.setRequestProperty("Accept", "text/html");
             c.setRequestProperty("Accept-Language", Locale.getDefault().toLanguageTag() + ",pt-BR;q=0.9");
             String cookie = CookieManager.getInstance().getCookie(url);
             if (cookie != null) c.setRequestProperty("Cookie", cookie);
@@ -219,19 +275,49 @@ public class MainActivity extends Activity {
             int n;
             while ((n = in.read(b)) > 0) buf.write(b, 0, n);
             in.close();
-            String html = buf.toString("UTF-8");
-            String inject = "<script>" + bridgeJs + "</script>" + AD_CSS;
-            int head = html.toLowerCase(Locale.ROOT).indexOf("<head");
-            int at = head >= 0 ? html.indexOf('>', head) + 1 : 0;
-            html = html.substring(0, at) + inject + html.substring(at);
-            Map<String, String> h = new HashMap<String, String>();
-            h.put("Cache-Control", "no-cache");
-            return new WebResourceResponse("text/html", "utf-8", 200, "OK", h,
-                    new ByteArrayInputStream(html.getBytes("UTF-8")));
+            return buf.toString("UTF-8");
         } catch (Exception e) {
-            return null; // o WebView tenta carregar sozinho
+            return null;
         } finally {
             if (c != null) c.disconnect();
+        }
+    }
+
+    File pageFile(Uri u) {
+        String p = u.getPath() == null ? "/" : u.getPath();
+        if (p.endsWith("/")) p += "index.html";
+        String name = p.replaceAll("[^A-Za-z0-9._-]", "_");
+        File dir = new File(getFilesDir(), "paginas");
+        dir.mkdirs();
+        return new File(dir, name);
+    }
+
+    synchronized void savePage(Uri u, String html) {
+        try {
+            File f = pageFile(u);
+            File tmp = new File(f.getPath() + ".tmp");
+            FileOutputStream out = new FileOutputStream(tmp);
+            out.write(html.getBytes("UTF-8"));
+            out.close();
+            tmp.renameTo(f);
+        } catch (Exception e) {
+            // sem espaço: segue sem cópia
+        }
+    }
+
+    synchronized String loadPage(Uri u) {
+        try {
+            File f = pageFile(u);
+            if (!f.exists()) return null;
+            FileInputStream in = new FileInputStream(f);
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[16384];
+            int n;
+            while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+            in.close();
+            return buf.toString("UTF-8");
+        } catch (Exception e) {
+            return null;
         }
     }
 

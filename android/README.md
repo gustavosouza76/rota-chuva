@@ -7,6 +7,9 @@ dentro de um WebView e liga os recursos do celular:
 - **Comando de voz**: o WebView do Android não tem reconhecimento de voz, então `assets/bridge.js`
   troca `SpeechRecognition` pelo reconhecedor nativo do Android (`SpeechRecognizer`).
 - **Resumo falado**: `speechSynthesis` passa a usar o `TextToSpeech` do Android.
+- **Sem internet (2.1)**: o service worker do site funciona dentro do app (Android 7+), e o app
+  também guarda no aparelho uma cópia de cada página aberta. Sem conexão, o app abre essa cópia, e o
+  site mostra as rotas salvas e o mapa guardado.
 - **Links externos** (Google Maps, Waze, sites de parceiros) abrem no app certo ou no navegador.
 - **Sem AdSense no app**: o AdSense não permite anúncios em WebView de app, então o app bloqueia
   os anúncios do site. No app definitivo os anúncios virão do AdMob.
@@ -34,4 +37,6 @@ repositório (está no `.gitignore`).
 
 - Assinada com chave de teste, serve para instalar direto no celular, não para a Play Store
   (a loja exige pacote AAB e chave de upload; isso entra no app definitivo em Expo/React Native).
-- Precisa de internet para abrir (mostra a tela "Sem conexão" com botão para tentar de novo).
+- Na primeira vez precisa de internet. Se nunca abriu com internet, mostra a tela "Sem conexão".
+- `stubs/` tem só as assinaturas das classes de service worker da API 24, para compilar contra o
+  `android.jar` da API 23. Elas não entram no APK.
