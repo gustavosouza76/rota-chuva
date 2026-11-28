@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+(function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
+gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -9,6 +13,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Política de privacidade · Rota &amp; Chuva</title>
 <meta name="description" content="Como o Rota & Chuva trata seus dados, quais serviços externos usa e como funcionam os cookies e anúncios do Google AdSense.">
@@ -50,7 +55,7 @@ small{color:var(--muted)}
 <nav aria-label="Menu"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Contato</a></nav><div data-langsel></div></div></header>
 <main>
 <h1>Política de privacidade</h1>
-<p class="lead">Última atualização: 21 de novembro de 2026.</p>
+<p class="lead">Última atualização: 28 de novembro de 2026.</p>
 
 <p>Esta política explica quais informações o site Rota &amp; Chuva (<a href="https://gustavosouza76.github.io/rota-chuva/">gustavosouza76.github.io/rota-chuva</a>) usa, para quê, e quais escolhas você tem. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
 
@@ -71,8 +76,31 @@ small{color:var(--muted)}
 <li>RainViewer, para o radar de chuva, se você ativar;</li>
 <li>CARTO, Esri e OpenStreetMap, para as imagens do mapa.</li>
 </ul>
-<h3>Armazenamento no seu aparelho</h3>
-<p>O último trajeto pesquisado fica salvo no armazenamento local do seu navegador (localStorage), só para você não precisar digitar de novo. Esses dados não saem do seu aparelho por nossa causa e podem ser apagados limpando os dados do site no navegador.</p>
+<h2 id="aparelho">Dados guardados no seu aparelho</h2>
+<p>Para lembrar das suas pesquisas e funcionar sem internet no meio da viagem, o Rota &amp; Chuva guarda algumas informações <strong>somente no seu navegador</strong>. Elas não são enviadas a nenhum servidor nosso, e nós não temos acesso a elas.</p>
+<ul>
+<li><strong>Última rota e histórico</strong> das últimas 8 rotas consultadas (nomes e coordenadas de saída e destino, data da consulta). Servem para preencher os campos e mostrar as "Rotas recentes".</li>
+<li><strong>Cópia da rota e da previsão</strong> dessas rotas (traçado, trechos e previsão por hora), para você ver a rota e a chance de chuva se a conexão cair. Quando isso acontece, o app avisa "Offline · dados de HH:MM".</li>
+<li><strong>Imagens do mapa</strong> ao longo das rotas consultadas e as páginas do site, para o mapa aparecer sem internet. Ficam no máximo cerca de 2.500 imagens; as mais antigas são apagadas sozinhas.</li>
+<li><strong>Preferências</strong>: leitura em voz alta ligada ou desligada, radar ligado ou desligado, idioma escolhido (cookie <code>googtrans</code> do Google Tradutor) e sua escolha sobre cookies.</li>
+</ul>
+<p>Esses dados são essenciais para o funcionamento que você pediu (base legal: execução do serviço solicitado e legítimo interesse, art. 7º da LGPD) e ficam no aparelho até você apagar. Você pode apagar tudo a qualquer momento no botão abaixo, no link "Apagar histórico deste aparelho" do planejador ou limpando os dados do site no navegador.</p>
+
+<h2 id="cookies">Cookies e sua escolha</h2>
+<p>Na primeira visita mostramos um aviso para você escolher:</p>
+<ul>
+<li><strong>Só os essenciais</strong>: o app usa apenas os dados no aparelho descritos acima. Os cookies do Google Analytics e de anúncios personalizados ficam desligados. Os anúncios continuam aparecendo, mas sem personalização.</li>
+<li><strong>Aceitar todos</strong>: além dos essenciais, o Google pode usar cookies para medir as visitas (Google Analytics) e personalizar anúncios (Google AdSense).</li>
+</ul>
+<p>Usamos o modo de consentimento do Google: enquanto você não aceitar, as ferramentas do Google funcionam com os cookies de medição e publicidade desligados. Você pode mudar de ideia quando quiser.</p>
+<div class="box" id="gerenciar">
+<p style="margin-top:0"><strong>Sua escolha atual:</strong> <span id="cur-consent">ainda não escolhida</span></p>
+<p class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">
+<button type="button" class="cta" style="cursor:pointer;font-size:16px" data-consent-open>Mudar escolha de cookies</button>
+<button type="button" class="cta" style="cursor:pointer;font-size:16px;background:transparent;color:inherit;border-color:var(--line)" id="wipe">Apagar meus dados deste aparelho</button>
+</p>
+<p id="wipe-ok" hidden style="margin-bottom:0"><strong>Pronto.</strong> Histórico, rotas salvas, imagens do mapa, preferências e escolha de cookies foram apagados deste aparelho.</p>
+</div>
 
 <h2>Publicidade e cookies (Google AdSense)</h2>
 <p>Usamos o Google AdSense para exibir anúncios. Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites.</p>
@@ -82,11 +110,11 @@ small{color:var(--muted)}
 <li>Também é possível desativar cookies de fornecedores terceiros para publicidade personalizada em <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
 <li>Saiba mais sobre como o Google usa dados em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Como o Google usa informações de sites ou apps que utilizam nossos serviços</a>.</li>
 </ul>
-<p>Quando exigido por lei, o Google pode mostrar um aviso de consentimento de cookies antes de exibir anúncios personalizados.</p>
+<p>Os anúncios só são personalizados se você escolher "Aceitar todos" no aviso de cookies.</p>
 
 <h2>Estatísticas de acesso (Google Analytics)</h2>
 <p>Usamos o Google Tag Manager e o Google Analytics para entender, de forma agregada, quantas pessoas visitam o site, quais páginas são mais usadas e de que tipo de aparelho elas acessam. Essas ferramentas usam cookies e coletam dados como páginas visitadas, tempo de visita, tipo de navegador e localização aproximada (cidade ou região). Não enviamos ao Google os endereços que você digita no planejador.</p>
-<p>Você pode impedir a coleta instalando o <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">complemento de desativação do Google Analytics</a> ou bloqueando cookies de terceiros no navegador. Saiba mais em <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>.</p>
+<p>Os cookies do Analytics só são usados se você escolher "Aceitar todos" no aviso de cookies. Você também pode impedir a coleta instalando o <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">complemento de desativação do Google Analytics</a> ou bloqueando cookies de terceiros no navegador. Saiba mais em <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>.</p>
 
 <h2>Seus direitos</h2>
 <p>Pela LGPD, você pode pedir informações sobre o tratamento de dados, correção ou exclusão. Como não guardamos dados pessoais em servidor próprio, a maior parte do controle está no seu navegador: você pode negar a localização, limpar os dados do site e bloquear cookies de terceiros. Para outras solicitações, use a página de <a href="contato.html">contato</a>.</p>
@@ -98,7 +126,24 @@ small{color:var(--muted)}
 <p>Podemos atualizar esta política quando o site mudar. A data no topo da página mostra a versão mais recente.</p>
 </main>
 <footer><div class="bar"><span>Rota &amp; Chuva · previsão de chuva por trecho para quem anda de moto</span>
-<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Contato</a></nav></div></footer>
+<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
+<script>
+(function(){
+function show(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}
+  var el=document.getElementById("cur-consent");el.textContent=c==="all"?"todos os cookies aceitos":c==="essential"?"só os essenciais":"ainda não escolhida"}
+document.addEventListener("rc-consent",show);
+document.addEventListener("DOMContentLoaded",function(){show();
+  document.getElementById("wipe").addEventListener("click",async function(){
+    try{Object.keys(localStorage).filter(function(k){return k.indexOf("rc_")===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    try{indexedDB.deleteDatabase("rota-chuva")}catch(e){}
+    try{if(window.caches){var ks=await caches.keys();await Promise.all(ks.filter(function(k){return k.indexOf("rc-")===0}).map(function(k){return caches.delete(k)}))}}catch(e){}
+    (window.dataLayer=window.dataLayer||[]).push(["consent","update",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"}]);
+    show();document.getElementById("wipe-ok").hidden=false;
+  });
+});
+})();
+</script>
+<script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>
 </html>
