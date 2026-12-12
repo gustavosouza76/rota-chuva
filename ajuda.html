@@ -7,6 +7,7 @@
 <meta name="description" content="Passo a passo do Rota & Chuva: como planejar a viagem vendo a chuva em cada trecho, receber alertas de chuva no caminho e configurar o SOS Queda.">
 <meta name="theme-color" content="#1d2126">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -135,13 +136,16 @@ const STEPS=[
 <div class="pick" role="radiogroup" aria-label="Tela inicial">
 <label><input type="radio" name="home" value="rota" ${home()==="rota"?"checked":""}><span>☂ Rota e Chuva<small>Para quem planeja viagens e quer saber da chuva</small></span></label>
 <label><input type="radio" name="home" value="sos" ${home()==="sos"?"checked":""}><span>✚ SOS Queda<small>Para motoboys e quem quer a proteção sempre à mão</small></span></label>
-</div>`
+</div>
+<h2 style="margin-top:18px;font-size:20px">Aparência</h2>
+<p class="lead">Fundo escuro, claro ou alto contraste. Também dá para trocar depois.</p>
+<div data-themesel></div>`
 ];
 let i=0;
 const q=new URLSearchParams(location.search);
 if(q.get("p")==="inicio")i=STEPS.length-1;
 function render(){
-  const s=STEPS[i];$("main").innerHTML='<div class="step">'+(typeof s==="function"?s():s)+'</div>';
+  const s=STEPS[i];$("main").innerHTML='<div class="step">'+(typeof s==="function"?s():s)+'</div>';window.RCTheme&&RCTheme.mountAll();
   $("dots").innerHTML=STEPS.map((_,k)=>'<i class="'+(k===i?"on":"")+'"></i>').join("");
   $("back").hidden=i===0;
   const last=i===STEPS.length-1;

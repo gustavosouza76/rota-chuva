@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SOS Queda · Rota &amp; Chuva</title>
 <meta name="description" content="SOS Queda: se você cair de moto e não responder, o app avisa sua família com a localização e deixa o SAMU 192 a um toque.">
-<meta name="theme-color" content="#e3262b">
+<meta name="theme-color" content="#e3262b" data-fixed>
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -177,6 +178,7 @@ ${s.emerg==="outro"?`<label for="emergNum">Número</label><input type="tel" id="
 <div class="card">${sw("callFam","Ligar para o 1º contato","Ligação automática no fim da contagem (app Android)")}${sw("sms","Enviar SMS com localização","Para todos os contatos")}${sw("sirene","Sirene depois da queda","Ajuda quem passa a te encontrar")}${sw("lanterna","Lanterna piscando","Útil à noite (no navegador, a tela pisca)")}${sw("lockMed","Ficha médica na tela bloqueada","Só aparece depois de uma queda")}${sw("voz","Aviso falado","Fala “queda detectada” no capacete")}${sw("motoboy","Modo motoboy","A proteção liga junto com a jornada de trabalho")}</div>
 <div class="card"><label for="msg" style="margin-top:0">Mensagem do SMS de socorro</label><textarea id="msg">${esc(s.msg)}</textarea><p class="small">{link} vira o link do mapa com a sua localização.</p>
 <label for="fmsg">Mensagem de alarme falso</label><textarea id="fmsg" style="min-height:64px">${esc(s.falseMsg)}</textarea></div>
+<div class="card"><b>Aparência</b><p class="small" style="margin:4px 0 10px">Fundo escuro, claro ou alto contraste (letras brancas e amarelas sobre preto, para quem enxerga pouco ou pilota no sol forte). Vale para o app todo.</p><div data-themesel></div></div>
 <div class="card"><b>Tela inicial do app</b><p class="small" style="margin:4px 0 10px">Qual módulo aparece quando você abre o app.</p><div class="seg" id="homeSel" style="grid-template-columns:1fr 1fr">${[["rota","☂ Rota e Chuva"],["sos","✚ SOS Queda"]].map(([k,l])=>`<button type="button" aria-pressed="${homePref()===k}" data-home="${k}">${l}</button>`).join("")}</div></div>
 ${Q.native?`<div class="card"><b>Permissões do celular</b>${permRows()}<button class="btn alt" data-act="perms">Revisar permissões</button></div>`:""}
 <button class="btn alt" data-act="wipe">Apagar todos os dados do SOS Queda</button>`},
@@ -189,8 +191,8 @@ ${S().hist.length?`<ul class="hist">${S().hist.map(h=>`<li><div class="row"><b>$
 function emergInfo(){const e=Q.emerg();return e.auto?"Este número não é de emergência: o app Android liga para ele sozinho, depois da ligação para o 1º contato.":"Números de emergência (190, 191, 192, 193) ficam discados esperando um toque: o Android não deixa nenhum app ligar sozinho para eles."}
 function homePref(){try{return localStorage.getItem("rc_home")==="sos"?"sos":"rota"}catch(e){return "rota"}}
 function medPrev(){return Q.medCard().replace('class="med"','class="med" style="background:#fff;color:#16181b;border-radius:14px;padding:12px;border-top:8px solid var(--red)"')||'<p class="small">A ficha está desligada nos ajustes.</p>'}
-function go(k){tab=k;$("view").innerHTML=V[k]();tabs(k);scrollTo(0,0);if(k!=="onb")history.replaceState(null,"","#"+k)}
-function refresh(){if(tab==="home"||tab==="onb"||tab==="aj"){const y=scrollY;$("view").innerHTML=V[tab]();scrollTo(0,y)}}
+function go(k){tab=k;$("view").innerHTML=V[k]();window.RCTheme&&RCTheme.mountAll();tabs(k);scrollTo(0,0);if(k!=="onb")history.replaceState(null,"","#"+k)}
+function refresh(){if(tab==="home"||tab==="onb"||tab==="aj"){const y=scrollY;$("view").innerHTML=V[tab]();window.RCTheme&&RCTheme.mountAll();scrollTo(0,y)}}
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||b.closest("#sosq-ov"))return;

@@ -22,6 +22,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="description" content="Planeje sua viagem de moto vendo a chance de chuva em cada trecho da rota, no horário em que você vai passar por ele.">
 <meta name="theme-color" content="#1d2126">
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rota &amp; Chuva">
@@ -851,8 +852,10 @@ footer.attr{padding:14px 16px 20px;font-size:12px;color:var(--muted);display:fle
 header.top{padding-top:10px!important}
 .mobilehead a{color:#fff;background:#e3262b;border-radius:6px;padding:4px 7px;margin-left:6px;text-decoration:none;font-size:14px}
 /* ---------- Viagem ---------- */
-.trip{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--amber);color:var(--amber-ink);border:2px solid var(--ink);border-radius:10px;padding:13px;font:700 19px/1.1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
-.trip.on{background:#d63a2f;color:#fff;border-color:#d63a2f}
+.tripgo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--amber);color:var(--amber-ink);border:2px solid var(--ink);border-radius:10px;padding:13px;font:700 19px/1.1 var(--f-display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.appear{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:13px;color:var(--ink)}
+.appear b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tripgo.on{background:#d63a2f;color:#fff;border-color:#d63a2f}
 .tripnote{margin:0;font-size:13px;color:var(--muted)}
 .tripbar{position:absolute;z-index:960;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));top:calc(60px + env(safe-area-inset-top,0px));max-width:520px;margin:0 auto;background:var(--asphalt);color:#fff;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .tripbar .tx{flex:1;min-width:0;font-size:14px;line-height:1.3}
@@ -947,7 +950,7 @@ header.top{padding-top:10px!important}
         <a class="btn" id="gmaps" target="_blank" rel="noopener">Abrir no Google Maps</a>
         <a class="btn" id="waze" target="_blank" rel="noopener">Abrir no Waze</a>
       </div>
-      <button type="button" class="trip" id="tripbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14-7-5 16-3-6z"/></svg><span id="triplbl">Iniciar viagem com alerta de chuva</span></button>
+      <button type="button" class="tripgo" id="tripbtn"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14-7-5 16-3-6z"/></svg><span id="triplbl">Iniciar viagem com alerta de chuva</span></button>
       <p class="tripnote" id="tripnote">Durante a viagem, o app acompanha seu GPS e avisa na tela e por voz quando houver chuva no caminho. A proteção do SOS Queda liga junto.</p>
       <span class="label" style="margin-top:4px">Trecho a trecho</span>
       <div class="tablewrap">
@@ -961,6 +964,7 @@ header.top{padding-top:10px!important}
 
 
     <footer class="attr">
+      <div class="appear"><b>Aparência</b><div data-themesel aria-label="Aparência do app"></div></div>
       <nav class="sitelinks" aria-label="Páginas do site"><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas para pilotar na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a><button type="button" class="ghost" id="install" hidden style="font-size:14px;font-weight:600">Instalar o app</button></nav>
       <span>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, estilo © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Rotas: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>. Busca: <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> / Nominatim. Previsão: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>.</span>
     </footer>
@@ -1058,7 +1062,7 @@ addEventListener("offline",()=>setOffline(last));
 addEventListener("online",()=>{setOffline(last);if(last&&last.cached)run({silent:true})});
 
 /* ---------- Mapa ---------- */
-const dark=()=>document.documentElement.dataset.theme==="dark"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
+const dark=()=>document.documentElement.dataset.theme==="dark"||document.documentElement.dataset.theme==="contrast"||(document.documentElement.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
 const map=L.map("map",{zoomControl:false,attributionControl:true}).setView([-23.2,-46.6],8);
 L.control.zoom({position:"bottomright"}).addTo(map);
 map.attributionControl.setPrefix(false);
