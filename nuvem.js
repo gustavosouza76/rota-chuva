@@ -10,7 +10,7 @@ var FIREBASE={
   apiKey:"AIzaSyDTRpJQ4vu5QIl-HUGuyQhWFy4WRGVbDx4", /* chave pública do app web no Firebase (não é senha; quem protege os dados são as regras) */
   projectId:"rota-e-chuva"
 };
-var COL="eventos",VERSION="3.2";
+var COL="eventos",VERSION="3.5";
 var ON=!!(FIREBASE.apiKey&&FIREBASE.projectId);
 var AKEY="rc_cloud_auth";
 function share(){try{return localStorage.getItem("rc_share")==="yes"}catch(e){return false}}
@@ -35,7 +35,7 @@ function val(v){
   if(v===null||v===undefined)return {nullValue:null};
   if(typeof v==="boolean")return {booleanValue:v};
   if(typeof v==="number")return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
-  if(typeof v==="object"){var f={};Object.keys(v).forEach(function(k){f[k]=val(v[k])});return {mapValue:{fields:f}}}
+  if(typeof v==="object"){var f={};Object.keys(v).forEach(function(k){var x=v[k];if(x===null||x===undefined||(typeof x==="number"&&!isFinite(x)))return;f[k]=val(x)});return {mapValue:{fields:f}}}
   return {stringValue:String(v).slice(0,300)};
 }
 var base=function(){return "https://firestore.googleapis.com/v1/projects/"+FIREBASE.projectId+"/databases/(default)/documents"};

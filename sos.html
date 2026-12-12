@@ -129,7 +129,7 @@ function webNote(){
 
 const V={
 onb:()=>`<div style="text-align:center;padding-top:12px"><div style="width:120px;margin:auto">${ic.logo}</div>
-<h2 class="h" style="font-size:42px">SOS Queda</h2><p>Se você cair de moto e não responder, o app avisa sua família com a sua localização e deixa o SAMU 192 a um toque.</p></div>
+<h2 class="h" style="font-size:42px">SOS Queda</h2><p>Se você cair de moto e não responder, o app avisa sua família com a sua localização e deixa o SAMU 192 (ou o número que você escolher) a um toque.</p></div>
 ${webNote()}
 <div class="card"><b>O app vai pedir acesso a</b>${permRows()}</div>
 <div class="card small">Sua ficha médica e seus contatos ficam <b>só neste celular</b>. Eles não vão para nenhum servidor. <a href="privacidade.html#saude">Saiba mais</a></div>
@@ -170,6 +170,10 @@ aj:()=>{const s=S();return `<h2 class="h">Ajustes</h2>
 <p class="small">Alta percebe quedas leves, mas dispara mais alarmes falsos. Baixa só dispara com impacto forte.</p>
 <label for="speed">Ligar a proteção acima de: <span id="speedV">${s.speed}</span> km/h</label><input type="range" id="speed" min="5" max="60" step="5" value="${s.speed}">
 <p class="small">Evita alarme quando o celular cai da sua mão andando a pé.</p></div>
+<div class="card"><b>Número de emergência</b><p class="small" style="margin:4px 0 10px">Fica discado na tela de socorro depois da queda.</p>
+<div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[["192","192","SAMU"],["190","190","Polícia"],["191","191","PRF"],["193","193","Bomb."],["outro","Outro",""]].map(([k,n,l])=>`<button type="button" aria-pressed="${s.emerg===k}" data-emerg="${k}" style="line-height:1.1"><b>${n}</b>${l?`<br><small>${l}</small>`:""}</button>`).join("")}</div>
+${s.emerg==="outro"?`<label for="emergNum">Número</label><input type="tel" id="emergNum" inputmode="tel" value="${esc(s.emergNum)}" placeholder="Ex.: (11) 3333-4444"><label for="emergName">Nome</label><input type="text" id="emergName" value="${esc(s.emergName)}" placeholder="Ex.: Central da empresa">`:""}
+<p class="small" id="emergInfo">${emergInfo()}</p></div>
 <div class="card">${sw("callFam","Ligar para o 1º contato","Ligação automática no fim da contagem (app Android)")}${sw("sms","Enviar SMS com localização","Para todos os contatos")}${sw("sirene","Sirene depois da queda","Ajuda quem passa a te encontrar")}${sw("lanterna","Lanterna piscando","Útil à noite (no navegador, a tela pisca)")}${sw("lockMed","Ficha médica na tela bloqueada","Só aparece depois de uma queda")}${sw("voz","Aviso falado","Fala “queda detectada” no capacete")}${sw("motoboy","Modo motoboy","A proteção liga junto com a jornada de trabalho")}</div>
 <div class="card"><label for="msg" style="margin-top:0">Mensagem do SMS de socorro</label><textarea id="msg">${esc(s.msg)}</textarea><p class="small">{link} vira o link do mapa com a sua localização.</p>
 <label for="fmsg">Mensagem de alarme falso</label><textarea id="fmsg" style="min-height:64px">${esc(s.falseMsg)}</textarea></div>
@@ -182,6 +186,7 @@ ${S().hist.length?`<ul class="hist">${S().hist.map(h=>`<li><div class="row"><b>$
 <button class="btn alt" style="margin-top:14px" data-act="clearhist">Apagar histórico</button>`:'<div class="card small">Nenhum alerta até agora.</div>'}`
 };
 
+function emergInfo(){const e=Q.emerg();return e.auto?"Este número não é de emergência: o app Android liga para ele sozinho, depois da ligação para o 1º contato.":"Números de emergência (190, 191, 192, 193) ficam discados esperando um toque: o Android não deixa nenhum app ligar sozinho para eles."}
 function homePref(){try{return localStorage.getItem("rc_home")==="sos"?"sos":"rota"}catch(e){return "rota"}}
 function medPrev(){return Q.medCard().replace('class="med"','class="med" style="background:#fff;color:#16181b;border-radius:14px;padding:12px;border-top:8px solid var(--red)"')||'<p class="small">A ficha está desligada nos ajustes.</p>'}
 function go(k){tab=k;$("view").innerHTML=V[k]();tabs(k);scrollTo(0,0);if(k!=="onb")history.replaceState(null,"","#"+k)}
@@ -192,6 +197,7 @@ document.addEventListener("click",e=>{
   const s=S();
   if(b.dataset.go)return go(b.dataset.go);
   if(b.dataset.sens){s.sens=b.dataset.sens;Q.save();return go("aj")}
+  if(b.dataset.emerg){s.emerg=b.dataset.emerg;Q.save();return go("aj")}
   if(b.dataset.home){try{localStorage.setItem("rc_home",b.dataset.home);localStorage.setItem("rc_tour_done","1")}catch(e){}return go("aj")}
   if(b.dataset.del){const c=s.contacts[+b.dataset.del];if(confirmIt("Remover "+c.n+" dos contatos?")){s.contacts.splice(+b.dataset.del,1);Q.save();go("cont")}return}
   if(b.dataset.up){const i=+b.dataset.up;[s.contacts[i-1],s.contacts[i]]=[s.contacts[i],s.contacts[i-1]];Q.save();return go("cont")}
@@ -202,7 +208,7 @@ document.addEventListener("click",e=>{
   else if(a==="add"){const n=$("cn").value.trim(),t=$("ct").value.trim(),d=Q.dialable(t).replace(/\D/g,"");
     if(!n||!t){$("cerr").textContent="Preencha o nome e o telefone.";return}
     if(d.length<10){$("cerr").textContent="Confira o telefone: use o DDD, por exemplo (11) 98765-4321.";return}
-    if(d==="192"||d==="193"||d==="190"){$("cerr").textContent="Use um contato pessoal. O 192 já fica a um toque na tela de socorro.";return}
+    if(d.length<=3){$("cerr").textContent="Use um contato pessoal. O número de emergência você escolhe em Ajustes.";return}
     s.contacts.push({n,t});Q.save();go("cont")}
   else if(a==="perms"){Q.askPerms()}
   else if(a==="clearmed"){if(confirmIt("Apagar toda a ficha médica deste celular?")){Object.keys(s.med).forEach(k=>s.med[k]="");Q.save();go("ficha")}}
@@ -218,6 +224,7 @@ document.addEventListener("input",e=>{
   else if(t.id==="secs"||t.id==="speed"){s[t.id]=+t.value;$(t.id+"V").textContent=t.value;Q.save()}
   else if(t.id==="msg"){s.msg=t.value;Q.save()}
   else if(t.id==="fmsg"){s.falseMsg=t.value;Q.save()}
+  else if(t.id==="emergNum"||t.id==="emergName"){s[t.id]=t.value;Q.save();if($("emergInfo"))$("emergInfo").textContent=emergInfo()}
 });
 document.addEventListener("change",e=>{
   const t=e.target,s=S();

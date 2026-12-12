@@ -330,8 +330,8 @@ public class SosService extends Service implements SensorEventListener, Location
             b.addAction(0, "Estou bem", svc(22, "cancel"));
             b.addAction(0, "Ajuda agora", svc(23, "now"));
         } else if (sent) {
-            Intent d = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:192")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            b.addAction(0, "Ligar 192", PendingIntent.getActivity(this, 24, d, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            Intent d = new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", emergNum(), null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            b.addAction(0, "Ligar " + cfg.optString("emergShow", emergNum()), PendingIntent.getActivity(this, 24, d, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             if (!sirenStopped) b.addAction(0, "Parar sirene", svc(25, "siren"));
             b.addAction(0, "Alarme falso", svc(26, "false"));
         }
@@ -569,6 +569,12 @@ public class SosService extends Service implements SensorEventListener, Location
         update();
     }
 
+    /** Número de emergência escolhido nos Ajustes (padrão 192 SAMU). */
+    String emergNum() { String n = cfg.optString("emergNum", "192"); return n.length() == 0 ? "192" : n; }
+    String emergLabel() { return cfg.optString("emergShow", emergNum()) + " (" + cfg.optString("emergName", "SAMU") + ")"; }
+    /** Número comum (não de emergência): o app pode ligar sozinho. */
+    boolean emergAuto() { return cfg.optBoolean("emergAuto", false); }
+
     String num(JSONObject c) { return c == null ? "" : c.optString("t", ""); }
 
     void step(String txt, Boolean ok) {
@@ -627,7 +633,7 @@ public class SosService extends Service implements SensorEventListener, Location
                     step(callPlaced ? "Ligando para " + c0.optString("n") + " (viva-voz)" : "Não consegui ligar para " + c0.optString("n"), callPlaced);
                 } else step("Ligação não feita: falta a permissão de telefone", false);
             }
-            step("192 (SAMU) discado: falta só o seu toque", null);
+            step(emergAuto() ? "Depois, ligação automática para " + emergLabel() : emergLabel() + " discado: falta só o seu toque", null);
         }
         clearAlarmNotif();
         alarmNotif(test ? "Teste: socorro" : "Socorro acionado", test ? "Teste: nada foi enviado." : "Não tire o capacete. Espere o socorro.", true);
@@ -649,6 +655,7 @@ public class SosService extends Service implements SensorEventListener, Location
             if (callPlaced && System.currentTimeMillis() - sentAt < 6000) { h.postDelayed(this, 1500); return; }
             dialDone = true;
             if (sentTest) return;
+            if (emergAuto() && has(Manifest.permission.CALL_PHONE) && call(emergNum())) return;
             Listener l = listener;
             if (l != null) l.onEvent("sos", "dial", "{}");
             else {

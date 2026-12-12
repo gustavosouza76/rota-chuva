@@ -25,6 +25,15 @@ Enquanto `FIREBASE.apiKey` estiver vazio em `nuvem.js`, nada é enviado.
 7. Me mande o `apiKey` e o `projectId` (não são senhas: o `apiKey` do Firebase é público e fica no
    site; quem protege os dados são as regras do passo 3). Eu coloco em `nuvem.js`.
 
+## Segurança (versão 3.5)
+
+- Só a conta Google dona do projeto entra no console e vê todos os dados.
+- O login anônimo do app só grava; não lista nem lê dados de outros aparelhos.
+- As regras aceitam só os tipos de evento e campos previstos, com tipo e tamanho máximos, e a data
+  tem de ser a do momento do envio. Testado no emulador do Firestore (15 casos).
+- Recomendado: verificação em duas etapas na conta Google do dono. App Check (Play Integrity)
+  fica para quando o app estiver na Play Store, porque bloquearia o APK instalado por fora.
+
 ## Como ver os dados
 
 No console do Firebase, **Firestore Database > Dados > eventos**. Só quem é dono do projeto no

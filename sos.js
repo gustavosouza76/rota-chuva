@@ -19,6 +19,7 @@ const DEF={
   callFam:true,sms:true,sirene:true,lanterna:true,lockMed:true,motoboy:false,voz:true,
   msg:"Sofri uma possível queda de moto. Minha localização: {link} . Se eu não atender, chame o SAMU 192.",
   falseMsg:"Estou bem, foi alarme falso do SOS Queda. Pode desconsiderar a mensagem anterior.",
+  emerg:"192",emergNum:"",emergName:"",
   med:{nome:"",sangue:"",alergias:"",doencas:"",remedios:"",plano:"",obs:""},
   contacts:[],hist:[],onb:false,jornada:null
 };
@@ -50,6 +51,15 @@ function dialable(t){
 function mapLink(p){return p?"https://maps.google.com/?q="+p.lat.toFixed(5)+","+p.lon.toFixed(5):""}
 function smsText(p){const l=mapLink(p)||"(localização indisponível no momento)";return S.msg.includes("{link}")?S.msg.split("{link}").join(l):S.msg+" "+l}
 
+/* Número de emergência que fica discado depois da queda (padrão: 192 SAMU). */
+const EMERG={"192":"SAMU","190":"Polícia","191":"PRF","193":"Bombeiros"};
+/* Serviço de emergência: o Android só deixa discado, esperando um toque. Outro número: o app Android liga sozinho. */
+function isEmergency(n){const d=String(n||"").replace(/\D/g,"");return d.length<=3||/^(190|191|192|193|194|197|198|199|100|112|911)$/.test(d)}
+function emerg(){
+  if(S.emerg==="outro"){const n=dialable(S.emergNum)||String(S.emergNum||"").replace(/[^\d+]/g,"");
+    if(n)return {num:n,show:S.emergNum,name:S.emergName||"número escolhido",auto:!isEmergency(n)}}
+  const k=EMERG[S.emerg]?S.emerg:"192";return {num:k,show:k,name:EMERG[k],auto:false};
+}
 const subs=[];
 function emit(ev,d){subs.forEach(f=>{try{f(ev,d||{})}catch(e){setTimeout(()=>{throw e})}})}
 
@@ -59,7 +69,8 @@ function save(){
   emit("config");
 }
 function nativeCfg(){
-  return {secs:S.secs,sens:S.sens,speed:S.speed,callFam:S.callFam,sms:S.sms,sirene:S.sirene,lanterna:S.lanterna,lockMed:S.lockMed,voz:S.voz,
+  const em=emerg();
+  return {emergNum:em.num,emergName:em.name,emergShow:em.show,emergAuto:em.auto,secs:S.secs,sens:S.sens,speed:S.speed,callFam:S.callFam,sms:S.sms,sirene:S.sirene,lanterna:S.lanterna,lockMed:S.lockMed,voz:S.voz,
     msg:S.msg,falseMsg:S.falseMsg,med:S.med,contacts:S.contacts.map(c=>({n:c.n,t:dialable(c.t)})).filter(c=>c.t)};
 }
 function addHist(t,x,at){S.hist.unshift({d:stamp(at),at:at||Date.now(),t,x});S.hist.length=Math.min(S.hist.length,HIST_MAX);save()}
@@ -176,7 +187,7 @@ function WebEngine(){
   }
   function close(){if(st.sent){st.sent=null;sirenOff();strobe(false)}emit("closed")}
   return {native:false,protect,startAlarm,cancel,now:()=>{if(st.alarm)fire("Pedido de ajuda pelo botão")},
-    falseAlarm,close,stopSiren:sirenOff,dial192:()=>{location.href="tel:192"},
+    falseAlarm,close,stopSiren:sirenOff,dial192:()=>{location.href="tel:"+emerg().num},
     state:()=>({status:st.status,speed:st.speed,sources:[...st.sources],alarm:st.alarm,sent:st.sent,native:false}),
     unlockAudio:audio,perms:()=>({native:false})};
 }
@@ -266,7 +277,7 @@ const C=2*Math.PI*100;
 function showAlarm(d){
   const o=overlay("al"+(d.test?" test":""));const first=S.contacts[0];
   o.innerHTML=`<div class="in"><h2>${d.test?"Teste do alarme":"Queda detectada"}</h2>
-  <p style="margin:0">${d.test?"É só um teste: no fim da contagem nada é enviado.":"Você está bem? Se não cancelar, vamos avisar "+esc(first?first.n:"seus contatos")+" e deixar o SAMU 192 a um toque."}</p>
+  <p style="margin:0">${d.test?"É só um teste: no fim da contagem nada é enviado.":"Você está bem? Se não cancelar, vamos avisar "+esc(first?first.n:"seus contatos")+" e "+(emerg().auto?"ligar para ":"deixar o ")+esc(emerg().name+" "+emerg().show)+(emerg().auto?".":" a um toque.")}</p>
   <div class="cnt"><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="100" fill="none" stroke="#fff3" stroke-width="14"/><circle id="sosq-arc" cx="110" cy="110" r="100" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-d.left/d.total)}"/></svg><span id="sosq-cnt" aria-live="assertive">${d.left}</span></div>
   <button type="button" class="ok" data-sq="cancel">Estou bem, cancelar</button>
   <button type="button" class="ghost" data-sq="now">Preciso de ajuda agora</button></div>`;
@@ -299,9 +310,9 @@ function showSent(d){
   <p class="small">${link}</p>
   ${steps.length?`<div class="card">${steps.map(s=>`<div class="step"><span class="dot ${s[0]}">${s[0]==="x"?"!":s[0]==="w"?"…":"✓"}</span><span>${esc(s[1])}</span></div>`).join("")}</div>`:""}
   ${acts}
-  <a class="b t192" href="tel:192" data-sq="dial">Ligar 192 · SAMU</a>
+  <a class="b t192" href="tel:${esc(emerg().num)}" data-sq="dial">Ligar ${esc(emerg().show)} · ${esc(emerg().name)}</a>
   ${wa?`<p class="small">Avise também pelo WhatsApp (abre com a mensagem e a localização prontas):</p>${wa}`:""}
-  <p class="small">O Android exige um toque para ligar para números de emergência.</p>
+  ${emerg().auto?"":`<p class="small">O Android exige um toque para ligar para números de emergência.</p>`}
   <div class="helm">⚠ Não tire o capacete. Espere o socorro.</div>
   ${medCard()}
   <div class="row"><button type="button" class="ghost" data-sq="siren">Parar sirene</button><button type="button" class="ghost" data-sq="false">Foi alarme falso</button></div>
@@ -355,7 +366,7 @@ window.SOSQ={
   trip:on=>{if(!S.onb)return false;E.protect("trip",!!on);return true},
   test:()=>{E.unlockAudio();E.startAlarm(true)},
   state:()=>E.state(),perms:()=>E.perms(),askPerms:()=>E.askPerms&&E.askPerms(),
-  addHist,dialable,stamp,esc,medCard,boot,
+  addHist,dialable,stamp,esc,medCard,boot,emerg,EMERG,isEmergency,
   wipe(){try{localStorage.removeItem(KEY)}catch(e){}if(N){try{N.sosWipe()}catch(e){}}S=load();emit("config")}
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{restore();boot()});else{restore();boot()}

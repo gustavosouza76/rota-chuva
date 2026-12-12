@@ -59,7 +59,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/3.4";
+    static final String UA_SUFFIX = " RotaChuvaApp/3.5";
 
     /* 3.1-teste: o site vai embutido no APK (pasta assets/site, copiada pelo build.sh), para testar
        a versão nova antes de publicar. Com false, o app volta a carregar o site ao vivo. */
@@ -79,7 +79,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/3.4";
+    volatile String userAgent = "RotaChuvaApp/3.5";
     String pendingProtect;
     boolean pendingProtectOn;
     boolean lockShown;
@@ -625,7 +625,10 @@ public class MainActivity extends Activity implements SosService.Listener {
     }
 
     void dial192() {
-        try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:192"))); } catch (Exception e) { }
+        String n = "192";
+        try { n = new JSONObject(SosService.prefs(this).getString("cfg", "{}")).optString("emergNum", "192"); } catch (Exception e) { }
+        if (n.length() == 0) n = "192";
+        try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", n, null))); } catch (Exception e) { }
     }
 
     /** Mostra o app por cima da tela bloqueada só enquanto há alarme ou socorro (para a ficha médica). */
