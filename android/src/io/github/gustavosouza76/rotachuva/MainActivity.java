@@ -59,7 +59,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/3.1";
+    static final String UA_SUFFIX = " RotaChuvaApp/3.2";
 
     /* 3.1-teste: o site vai embutido no APK (pasta assets/site, copiada pelo build.sh), para testar
        a versão nova antes de publicar. Com false, o app volta a carregar o site ao vivo. */
@@ -79,7 +79,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/3.1";
+    volatile String userAgent = "RotaChuvaApp/3.2";
     String pendingProtect;
     boolean pendingProtectOn;
     boolean lockShown;

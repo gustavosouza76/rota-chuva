@@ -7,10 +7,10 @@
 (function(){
 "use strict";
 var FIREBASE={
-  apiKey:"",        /* ex.: "AIzaSy..." (chave pública do app web no Firebase; não é senha) */
+  apiKey:"AIzaSyDTRpJQ4vu5QIl-HUGuyQhWFy4WRGVbDx4", /* chave pública do app web no Firebase (não é senha; quem protege os dados são as regras) */
   projectId:"rota-e-chuva"
 };
-var COL="eventos",VERSION="3.0";
+var COL="eventos",VERSION="3.2";
 var ON=!!(FIREBASE.apiKey&&FIREBASE.projectId);
 var AKEY="rc_cloud_auth";
 function share(){try{return localStorage.getItem("rc_share")==="yes"}catch(e){return false}}
