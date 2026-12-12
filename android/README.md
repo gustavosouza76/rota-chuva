@@ -27,6 +27,9 @@ dentro de um WebView e liga os recursos do celular:
 - **Dados**: ficha médica, contatos e ajustes ficam nas preferências privadas do app (`sosq`), sem backup
   na nuvem (`allowBackup=false`).
 - **Sem anúncios**: o app bloqueia qualquer script de anúncio.
+- **Site embutido (3.1-teste)**: com `BUNDLED = true` em `MainActivity`, o `build.sh` copia o site para
+  dentro do APK e o app usa essa cópia no mesmo endereço do site. Serve para testar antes de publicar;
+  mudanças no site só entram gerando outro APK. Com `false`, volta a carregar o site ao vivo.
 
 Como o app carrega o site ao vivo, toda atualização publicada no GitHub Pages aparece no app sem
 precisar gerar outro APK. Só é preciso um APK novo quando mudar algo nesta pasta.

@@ -59,7 +59,12 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/3.0";
+    static final String UA_SUFFIX = " RotaChuvaApp/3.1";
+
+    /* 3.1-teste: o site vai embutido no APK (pasta assets/site, copiada pelo build.sh), para testar
+       a versão nova antes de publicar. Com false, o app volta a carregar o site ao vivo. */
+    static final boolean BUNDLED = true;
+    static final String SITE_PATH = "/rota-chuva/";
 
     static final int REQ_LOCATION = 1;
     static final int REQ_AUDIO = 2;
@@ -74,7 +79,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/3.0";
+    volatile String userAgent = "RotaChuvaApp/3.1";
     String pendingProtect;
     boolean pendingProtectOn;
     boolean lockShown;
@@ -258,12 +263,42 @@ public class MainActivity extends Activity implements SosService.Listener {
     WebResourceResponse intercept(WebResourceRequest r, boolean mainFrame) {
         Uri u = r.getUrl();
         if (isBlocked(u)) return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+        if (BUNDLED && "GET".equals(r.getMethod()) && isInternal(u)) {
+            WebResourceResponse b = fromBundle(u);
+            if (b != null) return b;
+        }
         if (!"GET".equals(r.getMethod()) || !isInternal(u) || !isPage(u)) return null;
         String html = fetchPage(u);
         if (html != null) savePage(u, html);
         else html = loadPage(u);
         if (html == null) return null; // o WebView / service worker seguem sozinhos
         return htmlResponse(inject(html));
+    }
+
+    /** Arquivo do site embutido no APK, servido no mesmo endereço do site (mesmos dados no aparelho). */
+    WebResourceResponse fromBundle(Uri u) {
+        String p = u.getPath() == null ? "" : u.getPath();
+        if (!p.startsWith(SITE_PATH)) return null;
+        String rel = p.substring(SITE_PATH.length());
+        if (rel.length() == 0 || rel.endsWith("/")) rel += "index.html";
+        if (rel.contains("..")) return null;
+        String mime = rel.endsWith(".html") ? "text/html" : rel.endsWith(".js") ? "application/javascript"
+                : rel.endsWith(".png") ? "image/png" : rel.endsWith(".webmanifest") ? "application/manifest+json"
+                : rel.endsWith(".css") ? "text/css" : null;
+        if (mime == null) return null;
+        try {
+            if (mime.equals("text/html")) {
+                String html = readAsset("site/" + rel);
+                if (html.length() == 0) return null;
+                return htmlResponse(inject(html));
+            }
+            InputStream in = getAssets().open("site/" + rel);
+            Map<String, String> h = new HashMap<String, String>();
+            h.put("Cache-Control", "no-cache");
+            return new WebResourceResponse(mime, mime.startsWith("image") ? null : "utf-8", 200, "OK", h, in);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     String inject(String html) {

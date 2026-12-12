@@ -17,7 +17,12 @@ mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/dex"
 
 VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 
-aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A assets -I "$ANDROID_JAR" -F "$OUT/unsigned.apk"
+# Site embutido (MainActivity.BUNDLED): copia os arquivos do site da pasta acima para assets/site
+rm -rf "$OUT/assets" && mkdir -p "$OUT/assets/site/icons"
+cp assets/* "$OUT/assets/"
+( cd .. && cp *.html *.js manifest.webmanifest "android/$OUT/assets/site/" && cp icons/*.png "android/$OUT/assets/site/icons/" )
+
+aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A "$OUT/assets" -I "$ANDROID_JAR" -F "$OUT/unsigned.apk"
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/obj" \
   $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
 [ -n "$(find "$OUT/obj" -name MainActivity.class)" ] || { echo "javac falhou"; exit 1; }
