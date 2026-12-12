@@ -233,6 +233,7 @@ const CSS=`
 @keyframes sosqf{50%{background:#fff;color:#101214}}
 #sosq-ov .t192{background:#ffd21f;color:#16181b;font-size:24px;min-height:76px}
 #sosq-ov .act{background:#1f9d55;color:#fff}
+#sosq-ov .wa{background:#25d366;color:#0b1f12;min-height:50px;font-size:17px}
 #sosq-ov .helm{background:#e3262b;color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;font-size:18px}
 #sosq-ov .card{background:#1c1f23;border:1px solid #2c3036;border-radius:16px;padding:14px}
 #sosq-ov .step{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
@@ -278,6 +279,16 @@ function showSent(d){
   else if(d.native){(d.steps||[]).forEach(s=>steps.push([s.ok?"":s.ok===false?"x":"w",s.txt]))}
   const link=d.link?`<a href="${esc(d.link)}" target="_blank" rel="noopener" style="color:#ffd21f">${esc(d.link.replace("https://",""))}</a>`:"localização indisponível";
   let acts="";
+  /* Reserva: WhatsApp com a mensagem e a localização prontas (um toque por contato) */
+  const wa=d.test?"":S.contacts.map(c=>{const n=dialable(c.t).replace(/\D/g,"");if(!n)return "";
+    const t=S.msg.includes("{link}")?S.msg.split("{link}").join(d.link||"(localização indisponível)"):S.msg+" "+(d.link||"");
+    return `<a class="b wa" href="https://wa.me/${n}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">WhatsApp: ${esc(c.n)}</a>`}).join("");
+  if(d.native&&!d.test){
+    const smsFail=(d.steps||[]).some(x=>x.ok===false&&/SMS/i.test(x.txt));
+    const nums=S.contacts.map(c=>dialable(c.t)).filter(Boolean);
+    if(smsFail&&nums.length){const t=S.msg.includes("{link}")?S.msg.split("{link}").join(d.link||""):S.msg+" "+(d.link||"");
+      acts+=`<a class="b act" href="sms:${nums.join(",")}?body=${encodeURIComponent(t)}">Enviar SMS pelo app de mensagens</a>`}
+  }
   if(!d.native&&!d.test){
     if(d.callHref)acts+=`<a class="b act" href="${esc(d.callHref)}">Ligar para ${esc(d.callName||"o 1º contato")}</a>`;
     if(d.smsHref)acts+=`<a class="b act" href="${esc(d.smsHref)}">Enviar SMS com a localização</a>`;
@@ -289,6 +300,7 @@ function showSent(d){
   ${steps.length?`<div class="card">${steps.map(s=>`<div class="step"><span class="dot ${s[0]}">${s[0]==="x"?"!":s[0]==="w"?"…":"✓"}</span><span>${esc(s[1])}</span></div>`).join("")}</div>`:""}
   ${acts}
   <a class="b t192" href="tel:192" data-sq="dial">Ligar 192 · SAMU</a>
+  ${wa?`<p class="small">Avise também pelo WhatsApp (abre com a mensagem e a localização prontas):</p>${wa}`:""}
   <p class="small">O Android exige um toque para ligar para números de emergência.</p>
   <div class="helm">⚠ Não tire o capacete. Espere o socorro.</div>
   ${medCard()}

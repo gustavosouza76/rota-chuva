@@ -120,7 +120,8 @@ function permRows(){
     ["Tela cheia na tela bloqueada","para mostrar o alarme e a ficha médica",p.fsi]]:[
     ["Sensores de movimento","para perceber a queda (com o app aberto)",null],
     ["Localização","para saber a velocidade e mandar onde você está",null]];
-  return items.map(([a,b,ok])=>`<div class="step"><div class="dot ${ok===true?"done":ok===false?"no":""}">${ok===true?"✓":ok===false?"!":"•"}</div><div><b style="font-weight:600">${a}</b><div class="small">${b}</div></div></div>`).join("");
+  const smsHelp=Q.native&&p.sms===false?`<div class="warn" style="margin-top:8px"><b>SMS bloqueado pelo Android?</b> Em apps instalados fora da Play Store, o Android trava o SMS. Libere assim: Configurações &gt; Apps &gt; Rota &amp; Chuva &gt; ⋮ (canto de cima) &gt; <b>Permitir configurações restritas</b>. Depois, Permissões &gt; SMS &gt; Permitir. Sem SMS, a tela de socorro mostra botões de WhatsApp.</div>`:"";
+  return smsHelp+items.map(([a,b,ok])=>`<div class="step"><div class="dot ${ok===true?"done":ok===false?"no":""}">${ok===true?"✓":ok===false?"!":"•"}</div><div><b style="font-weight:600">${a}</b><div class="small">${b}</div></div></div>`).join("");
 }
 function webNote(){
   return Q.native?"":`<div class="warn"><b>Versão do navegador:</b> a detecção só funciona com esta página aberta e a tela ligada, e cada ligação ou SMS precisa de um toque seu. O app Android faz tudo sozinho, mesmo com a tela desligada.</div>`;
