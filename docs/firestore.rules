@@ -1,0 +1,21 @@
+rules_version = '2';
+// Regras do Firestore do Rota & Chuva.
+// - O app grava eventos (pesquisas de rota e viagens) com login anônimo.
+// - Cada aparelho só lê e apaga os próprios eventos (para exercer o direito de exclusão da LGPD).
+// - Ninguém lê os dados dos outros pelo app. Você vê tudo no console do Firebase, com a sua conta Google.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /eventos/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'tipo', 'em', 'plataforma', 'versao', 'idioma', 'dados'])
+        && request.resource.data.tipo in ['busca', 'viagem_inicio', 'viagem_fim', 'alerta_chuva']
+        && request.resource.data.em is timestamp;
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

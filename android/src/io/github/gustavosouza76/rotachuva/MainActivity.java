@@ -3,7 +3,9 @@ package io.github.gustavosouza76.rotachuva;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
@@ -14,7 +16,9 @@ import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -29,6 +33,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -48,18 +53,19 @@ import java.util.Map;
 /**
  * App de teste do Rota & Chuva: abre o site publicado num WebView e liga
  * GPS, microfone, reconhecimento de voz e fala nativos do Android.
+ * 3.0: ponte do SOS Queda e do alerta de chuva na viagem (SosService).
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements SosService.Listener {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/2.1";
+    static final String UA_SUFFIX = " RotaChuvaApp/3.0";
 
     static final int REQ_LOCATION = 1;
     static final int REQ_AUDIO = 2;
+    static final int REQ_SOS = 3;
 
-    /* Bloqueia o AdSense dentro do app: o AdSense não permite anúncios em WebView
-       de app. No app de verdade os anúncios virão do AdMob. */
+    /* O app não tem anúncios. Se algum script de anúncio aparecer, é bloqueado. */
     static final String[] BLOCKED_HOSTS = {
         "pagead2.googlesyndication.com", "googleads.g.doubleclick.net",
         "tpc.googlesyndication.com", "adservice.google.com", "fundingchoicesmessages.google.com"
@@ -68,7 +74,10 @@ public class MainActivity extends Activity {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/2.1";
+    volatile String userAgent = "RotaChuvaApp/3.0";
+    String pendingProtect;
+    boolean pendingProtectOn;
+    boolean lockShown;
 
     GeolocationPermissions.Callback geoCallback;
     String geoOrigin;
@@ -141,16 +150,39 @@ public class MainActivity extends Activity {
             }
         });
 
+        SosService.listener = this;
+        handleIntent(getIntent());
+
         if (state != null) web.restoreState(state);
-        else web.loadUrl(START_URL);
+        else web.loadUrl(getIntent() != null && getIntent().getBooleanExtra("sos", false) ? START_URL + "sos.html" : START_URL);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        handleIntent(i);
+    }
+
+    void handleIntent(Intent i) {
+        if (i == null) return;
+        if (i.getBooleanExtra("sos", false)) setLock(true);
+        if (i.getBooleanExtra("dial192", false)) { setLock(true); dial192(); }
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
     @Override protected void onPause() { super.onPause(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onResume() {
+        super.onResume();
+        web.onResume();
+        SosService.listener = this;
+        SosService s = SosService.inst;
+        setLock(s != null && (s.alarm || s.sent));
+    }
 
     @Override
     protected void onDestroy() {
+        if (SosService.listener == this) SosService.listener = null;
         if (recognizer != null) recognizer.destroy();
         if (tts != null) tts.shutdown();
         web.destroy();
@@ -368,6 +400,19 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         boolean granted = false;
         for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) granted = true;
+        if (code == REQ_SOS) {
+            if (pendingProtect != null) {
+                SosService.cmd(this, "protect", pendingProtect, pendingProtectOn);
+                pendingProtect = null;
+            }
+            if (Build.VERSION.SDK_INT >= 34 && !((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).canUseFullScreenIntent()) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) { }
+            }
+            js("window.__rcSos&&window.__rcSos('perms'," + JSONObject.quote(permStatus()) + ")");
+            return;
+        }
         if (code == REQ_LOCATION && geoCallback != null) {
             geoCallback.invoke(geoOrigin, granted, false);
             geoCallback = null;
@@ -438,12 +483,154 @@ public class MainActivity extends Activity {
             });
         }
 
+        // ---------------------------------------------------- SOS Queda
+
+        @JavascriptInterface
+        public void sosConfig(String json) {
+            SosService.prefs(MainActivity.this).edit().putString("cfg", json).apply();
+            if (SosService.inst != null) SosService.cmd(MainActivity.this, "config", null, false);
+        }
+
+        @JavascriptInterface
+        public void sosProtect(final String src, final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (on && !has(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                        pendingProtect = src;
+                        pendingProtectOn = true;
+                        askSosPermissions();
+                        return;
+                    }
+                    if (!on && SosService.inst == null) return;
+                    SosService.cmd(MainActivity.this, "protect", src, on);
+                }
+            });
+        }
+
+        @JavascriptInterface public void sosTest() { SosService.cmd(MainActivity.this, "test", null, false); }
+        @JavascriptInterface public void sosCancel() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "cancel", null, false); }
+        @JavascriptInterface public void sosNow() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "now", null, false); }
+        @JavascriptInterface public void sosFalseAlarm() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "false", null, false); }
+        @JavascriptInterface public void sosClose() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "close", null, false); }
+        @JavascriptInterface public void sosStopSiren() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "siren", null, false); }
+        @JavascriptInterface public void sosDial192() { runOnUiThread(new Runnable() { @Override public void run() { dial192(); } }); }
+        @JavascriptInterface public String sosState() { return SosService.stateJson(); }
+        @JavascriptInterface public String sosPermStatus() { return permStatus(); }
+        @JavascriptInterface public void sosAskPermissions() { runOnUiThread(new Runnable() { @Override public void run() { askSosPermissions(); } }); }
+
+        @JavascriptInterface
+        public String sosTakeHist() {
+            SharedPreferences sp = SosService.prefs(MainActivity.this);
+            synchronized (MainActivity.class) {
+                String h = sp.getString("hist", "[]");
+                sp.edit().remove("hist").apply();
+                return h;
+            }
+        }
+
+        @JavascriptInterface
+        public void sosWipe() {
+            SosService.prefs(MainActivity.this).edit().clear().apply();
+            if (SosService.inst != null) SosService.cmd(MainActivity.this, "wipe", null, false);
+        }
+
+        // ---------------------------------------------------- viagem com alerta de chuva
+
+        @JavascriptInterface
+        public void tripStart(final String json) {
+            SosService.prefs(MainActivity.this).edit().putString("trip", json).remove("trip_hs").apply();
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (!has(Manifest.permission.ACCESS_FINE_LOCATION)) { pendingProtect = null; askSosPermissions(); }
+                    SosService.cmd(MainActivity.this, "trip_start", null, false);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void tripUpdate(String json) {
+            SosService.prefs(MainActivity.this).edit().putString("trip_hs", json).apply();
+            if (SosService.inst != null) SosService.cmd(MainActivity.this, "trip_update", null, false);
+        }
+
+        @JavascriptInterface public void tripStop() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "trip_stop", null, false); }
+
+        @JavascriptInterface
+        public String tripState() {
+            try {
+                JSONObject t = new JSONObject(SosService.stateJson()).optJSONObject("trip");
+                return t == null ? "{}" : t.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
         @JavascriptInterface
         public void ttsStop() {
             runOnUiThread(new Runnable() {
                 @Override public void run() { ttsQueue.clear(); if (tts != null && ttsReady) tts.stop(); }
             });
         }
+    }
+
+    // ---------------------------------------------------------------- SOS Queda
+
+    @Override
+    public void onEvent(final String kind, final String name, final String json) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if ("sos".equals(kind)) {
+                    if (name.equals("alarm") || name.equals("sent")) setLock(true);
+                    else if (name.equals("cancelled") || name.equals("closed") || name.equals("false")) setLock(false);
+                    else if (name.equals("dial")) { dial192(); return; }
+                    js("window.__rcSos&&window.__rcSos(" + JSONObject.quote(name) + "," + JSONObject.quote(json) + ")");
+                } else {
+                    js("window.__rcTrip&&window.__rcTrip(" + JSONObject.quote(name) + "," + JSONObject.quote(json) + ")");
+                }
+            }
+        });
+    }
+
+    void dial192() {
+        try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:192"))); } catch (Exception e) { }
+    }
+
+    /** Mostra o app por cima da tela bloqueada só enquanto há alarme ou socorro (para a ficha médica). */
+    @SuppressWarnings("deprecation")
+    void setLock(boolean on) {
+        if (on == lockShown) return;
+        lockShown = on;
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(on);
+            setTurnScreenOn(on);
+        } else {
+            int f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+            if (on) getWindow().addFlags(f); else getWindow().clearFlags(f);
+        }
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    String permStatus() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("location", has(Manifest.permission.ACCESS_FINE_LOCATION));
+            o.put("call", has(Manifest.permission.CALL_PHONE));
+            o.put("sms", has(Manifest.permission.SEND_SMS));
+            o.put("notif", Build.VERSION.SDK_INT < 33 || has("android.permission.POST_NOTIFICATIONS"));
+            o.put("fsi", Build.VERSION.SDK_INT < 34 || ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).canUseFullScreenIntent());
+            return o.toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
+    void askSosPermissions() {
+        List<String> ask = new ArrayList<String>();
+        String[] all = Build.VERSION.SDK_INT >= 33
+                ? new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS, "android.permission.POST_NOTIFICATIONS"}
+                : new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
+                    Manifest.permission.CALL_PHONE, Manifest.permission.SEND_SMS};
+        for (String p : all) if (!has(p)) ask.add(p);
+        if (ask.isEmpty()) { onRequestPermissionsResult(REQ_SOS, new String[0], new int[0]); return; }
+        requestPermissions(ask.toArray(new String[0]), REQ_SOS);
     }
 
     // ---------------------------------------------------------------- fala

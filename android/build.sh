@@ -1,21 +1,26 @@
 #!/usr/bin/env bash
 # Compila o APK de teste do Rota & Chuva sem Android Studio/Gradle.
-# Requer (Ubuntu/Debian): sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange openjdk-17-jdk
+# Requer (Ubuntu/Debian): sudo apt install aapt apksigner zipalign dalvik-exchange openjdk-17-jdk
+# e o android.jar da API 34 com recursos (baixado sozinho para build/android-34.jar na primeira vez,
+# do projeto aberto Reginer/aosp-android-jar; só é usado para compilar, não entra no APK).
 # Uso: KEYSTORE=caminho.jks KS_PASS=senha ./build.sh   (sem KEYSTORE, cria uma chave de teste em build/teste.jks)
 set -euo pipefail
 cd "$(dirname "$0")"
-ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 OUT=build
-rm -rf "$OUT/gen" "$OUT/obj" "$OUT/dex" "$OUT"/*.apk
+ANDROID_JAR=${ANDROID_JAR:-$OUT/android-34.jar}
+if [ ! -f "$ANDROID_JAR" ]; then
+  mkdir -p "$(dirname "$ANDROID_JAR")"
+  curl -fL -o "$ANDROID_JAR" https://raw.githubusercontent.com/Reginer/aosp-android-jar/main/android-34/android.jar
+fi
+rm -rf "$OUT/gen" "$OUT/obj" "$OUT/dex" "$OUT"/RotaChuva-*.apk
 mkdir -p "$OUT/gen" "$OUT/obj" "$OUT/dex"
 
 VERSION=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' AndroidManifest.xml)
 
 aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A assets -I "$ANDROID_JAR" -F "$OUT/unsigned.apk"
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/obj" \
-  $(find src stubs "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
+  $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
 [ -n "$(find "$OUT/obj" -name MainActivity.class)" ] || { echo "javac falhou"; exit 1; }
-rm -rf "$OUT/obj/android"   # stubs da API 24 não vão para o APK
 dalvik-exchange --dex --min-sdk-version=23 --output="$OUT/dex/classes.dex" "$OUT/obj"
 ( cd "$OUT/dex" && aapt add -k ../unsigned.apk classes.dex >/dev/null )
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"

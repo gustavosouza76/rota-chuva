@@ -3,11 +3,11 @@
    - Imagens do mapa (CARTO, Esri, OSM): cópia salva primeiro, rede se não tiver. Limite de MAX_TILES imagens.
    - Fontes do Google: cópia salva, atualizada em segundo plano.
    - Rota e previsão NÃO passam por aqui: o próprio app guarda o resultado no aparelho (IndexedDB).
-   - Anúncios, Analytics e APIs não são guardados. */
-const VERSION="2.1.0";
+   - Analytics, APIs e o servidor de pesquisas (Firebase) não são guardados. */
+const VERSION="3.0.0";
 const SHELL="rc-shell-"+VERSION, TILES="rc-tiles-v1", FONTS="rc-fonts-v1";
 const MAX_TILES=2500;
-const SHELL_FILES=["./","index.html","lang.js","consent.js","manifest.webmanifest",
+const SHELL_FILES=["./","index.html","lang.js","consent.js","sos.html","sos.js","nuvem.js","manifest.webmanifest",
   "icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png",
   "sobre.html","dicas-chuva.html","privacidade.html","contato.html","versoes.html"];
 const TILE_HOSTS=/(^|\.)basemaps\.cartocdn\.com$|^server\.arcgisonline\.com$|^tile\.openstreetmap\.org$/;
@@ -69,5 +69,5 @@ self.addEventListener("fetch",e=>{
   }
   if(TILE_HOSTS.test(u.hostname)){e.respondWith(tile(req));return}
   if(FONT_HOSTS.test(u.hostname)){e.respondWith(staleWhileRevalidate(req,FONTS));return}
-  /* Demais (APIs de rota/previsão, anúncios, Analytics): direto na rede, sem cópia. */
+  /* Demais (APIs de rota/previsão, Analytics, Firebase): direto na rede, sem cópia. */
 });

@@ -1,4 +1,4 @@
-# Rota & Chuva — app Android (versão de teste)
+# Rota & Chuva + SOS Queda — app Android (versão de teste 3.0)
 
 App Android simples que abre o site publicado (https://gustavosouza76.github.io/rota-chuva/)
 dentro de um WebView e liga os recursos do celular:
@@ -11,8 +11,22 @@ dentro de um WebView e liga os recursos do celular:
   também guarda no aparelho uma cópia de cada página aberta. Sem conexão, o app abre essa cópia, e o
   site mostra as rotas salvas e o mapa guardado.
 - **Links externos** (Google Maps, Waze, sites de parceiros) abrem no app certo ou no navegador.
-- **Sem AdSense no app**: o AdSense não permite anúncios em WebView de app, então o app bloqueia
-  os anúncios do site. No app definitivo os anúncios virão do AdMob.
+- **SOS Queda (3.0)**: `SosService` é um serviço em primeiro plano (notificação fixa) que funciona com a
+  tela desligada ou com o Waze na frente. Detecta a queda pelo acelerômetro depois de passar da velocidade
+  mínima (GPS), conta o tempo com bipes, vibração e voz, e no fim manda SMS com o link do mapa para todos
+  os contatos (`SEND_SMS`), liga para o 1º contato no viva-voz (`TelecomManager.placeCall`, `CALL_PHONE`)
+  e, quando a ligação termina, abre o discador com o 192 pronto (`ACTION_DIAL`: o Android não deixa app
+  ligar sozinho para emergência). Toca sirene no canal de alarme (muda sozinha durante ligações), pisca a
+  lanterna e mostra o app por cima da tela bloqueada, com a ficha médica, só enquanto há alarme.
+- **Alerta de chuva na viagem (3.0)**: a página manda a rota e a previsão por trecho para o serviço
+  (`tripStart`), que acompanha o GPS, fala “Atenção, chuva em 8 quilômetros…” e mostra uma notificação.
+- **Ponte JS** (`RCNative`): `sosConfig`, `sosProtect`, `sosTest`, `sosCancel`, `sosNow`, `sosFalseAlarm`,
+  `sosClose`, `sosStopSiren`, `sosDial192`, `sosState`, `sosTakeHist`, `sosPermStatus`,
+  `sosAskPermissions`, `sosWipe`, `tripStart`, `tripUpdate`, `tripStop`, `tripState`. Eventos voltam por
+  `window.__rcSos(nome, json)` e `window.__rcTrip(nome, json)`.
+- **Dados**: ficha médica, contatos e ajustes ficam nas preferências privadas do app (`sosq`), sem backup
+  na nuvem (`allowBackup=false`).
+- **Sem anúncios**: o app bloqueia qualquer script de anúncio.
 
 Como o app carrega o site ao vivo, toda atualização publicada no GitHub Pages aparece no app sem
 precisar gerar outro APK. Só é preciso um APK novo quando mudar algo nesta pasta.
@@ -22,7 +36,7 @@ precisar gerar outro APK. Só é preciso um APK novo quando mudar algo nesta pas
 Não usa Android Studio nem Gradle. Num Ubuntu/Debian:
 
 ```bash
-sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange openjdk-17-jdk python3-pil
+sudo apt install aapt apksigner zipalign dalvik-exchange openjdk-17-jdk python3-pil
 ./build.sh
 ```
 
@@ -38,5 +52,8 @@ repositório (está no `.gitignore`).
 - Assinada com chave de teste, serve para instalar direto no celular, não para a Play Store
   (a loja exige pacote AAB e chave de upload; isso entra no app definitivo em Expo/React Native).
 - Na primeira vez precisa de internet. Se nunca abriu com internet, mostra a tela "Sem conexão".
-- `stubs/` tem só as assinaturas das classes de service worker da API 24, para compilar contra o
-  `android.jar` da API 23. Elas não entram no APK.
+- Compila contra o `android.jar` da API 34 (baixado sozinho pelo `build.sh` para `build/`).
+- Para a Play Store: pacote AAB, chave de upload, declaração de SMS/telefone ("Physical safety /
+  emergency alerts") e de serviço em primeiro plano. Fica para depois dos testes.
+- Não testado em celular real nem em emulador até 2026-12-12: só compilado e com a parte web testada
+  no navegador.
