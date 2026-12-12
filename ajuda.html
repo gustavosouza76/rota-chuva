@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Como usar · Rota &amp; Chuva</title>
+<meta name="description" content="Passo a passo do Rota & Chuva: como planejar a viagem vendo a chuva em cada trecho, receber alertas de chuva no caminho e configurar o SOS Queda.">
+<meta name="theme-color" content="#1d2126">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f4f4f2;--card:#fff;--ink:#16181b;--sub:#5d636b;--line:#e2e3e0;--red:#e3262b;--amber:#f2a900;--ok:#1f9d55;--blue:#0b63b6;--asphalt:#1d2126}
+@media (prefers-color-scheme:dark){:root{--bg:#101214;--card:#1c1f23;--ink:#f1f2f3;--sub:#a3a9b1;--line:#2c3036}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:var(--blue)}
+.top{background:var(--asphalt);color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px}
+.top b{font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;flex:1}
+.top a{color:#e9ebe8;font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center;padding:14px 0 4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink);width:22px;border-radius:5px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:8px 18px 120px}
+main:focus{outline:none}
+.step{animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ill{width:96px;height:96px;border-radius:26px;display:grid;place-items:center;margin:10px 0 14px;font-size:50px;color:#fff}
+h2{font-size:34px;font-weight:800;margin:0 0 8px}
+.lead{color:var(--sub);margin:0 0 14px}
+ol,ul{padding-left:22px;margin:0 0 12px}
+li{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0}
+.tip{border-left:4px solid var(--amber);background:var(--card);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;margin:8px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:22px;height:8px;border-radius:4px;display:inline-block}
+.pick{display:grid;gap:10px;margin:14px 0}
+.pick label{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;font-weight:600}
+.pick label small{display:block;font-weight:400;color:var(--sub)}
+.pick input{width:24px;height:24px;flex:none;accent-color:var(--red)}
+.pick label:has(input:checked){border-color:var(--ink)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.nav>div{display:flex;gap:10px;width:100%;max-width:560px}
+.btn{flex:1;border:0;border-radius:14px;min-height:54px;font:700 18px/1 Barlow,system-ui,sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);flex:0 0 auto;padding:0 18px}
+.btn.go{background:var(--amber);color:#16181b}
+.skip{background:none;border:0;color:#cfd3d8;font:inherit;font-size:15px;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="top"><b class="notranslate" translate="no">Rota &amp; Chuva · Como usar</b><button type="button" class="skip" id="skip">Pular</button></header>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<main id="main" tabindex="-1" aria-live="polite"></main>
+<nav class="nav" aria-label="Passo a passo"><div><button type="button" class="btn alt" id="back">Voltar</button><button type="button" class="btn" id="next">Próximo</button></div></nav>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const first=!get("rc_tour_done");
+const home=()=>get("rc_home")==="sos"?"sos":"rota";
+const STEPS=[
+`<div class="ill" style="background:#1d2126">☂</div>
+<h2>Bem-vindo!</h2>
+<p class="lead">O app tem dois módulos, feitos para quem anda de moto. Você troca de um para o outro pelos botões no topo da tela.</p>
+<div class="card"><b>☂ Rota e Chuva</b><br>Mostra a chance de chuva em cada trecho da viagem, na hora em que você vai passar por ele. Durante a viagem, avisa por voz quando houver chuva no caminho.</div>
+<div class="card"><b>✚ SOS Queda</b><br>Se você cair de moto e não responder, o app avisa sua família com a sua localização e deixa o SAMU 192 a um toque.</div>`,
+
+`<div class="ill" style="background:#f2a900;color:#16181b">☂</div>
+<h2>Rota e Chuva: planejar</h2>
+<p class="lead">Para decidir a melhor hora de sair e se vale levar a capa.</p>
+<ol>
+<li>Digite a <b>partida</b> e o <b>destino</b>, ou toque no <b>microfone</b> e fale: “de Campinas até Santos, saindo às 7”.</li>
+<li>Escolha o <b>horário de saída</b>: agora, daqui a pouco ou amanhã.</li>
+<li>Toque em <b>Ver chuva na rota</b>. Cada trecho do mapa ganha uma cor:</li>
+</ol>
+<div class="legend"><span><i style="background:#2e9e5b"></i>até 20%</span><span><i style="background:#e8c21a"></i>20 a 50%</span><span><i style="background:#f07c1c"></i>50 a 75%</span><span><i style="background:#d63a2f"></i>acima de 75%</span></div>
+<p>O app também mostra o <b>melhor horário para sair</b> nas próximas horas e abre a rota no Google Maps ou no Waze.</p>
+<div class="tip">As rotas que você consulta ficam salvas no celular e abrem mesmo sem internet.</div>`,
+
+`<div class="ill" style="background:#0b63b6">🔊</div>
+<h2>Alerta de chuva na viagem</h2>
+<p class="lead">O app acompanha você e avisa a chuva antes de chegar nela.</p>
+<ol>
+<li>Depois de planejar, toque em <b>Iniciar viagem com alerta de chuva</b>.</li>
+<li>Pode abrir o Waze ou o Google Maps para navegar. O alerta continua funcionando, mesmo com a tela desligada (no app Android).</li>
+<li>Quando houver chuva à frente, você ouve no capacete: <i>“Atenção, chuva em 8 km, chance de 70%, por volta das 15h20”</i>. Ele avisa de novo quando a chuva estiver a 4 km.</li>
+<li>Ao chegar, a viagem termina sozinha. Ou toque em <b>Encerrar</b>.</li>
+</ol>
+<div class="tip">Durante a viagem, a proteção do SOS Queda liga junto.</div>`,
+
+`<div class="ill" style="background:#e3262b">✚</div>
+<h2>SOS Queda: configurar</h2>
+<p class="lead">Leva 2 minutos e pode salvar sua vida. Faça antes da primeira viagem.</p>
+<ol>
+<li>Abra o <b>SOS Queda</b> e toque em <b>Começar</b>. Aceite as permissões de localização, telefone, SMS e notificações.</li>
+<li>Em <b>Contatos</b>, cadastre quem deve ser avisado. O 1º da lista recebe a ligação automática.</li>
+<li>Em <b>Ficha</b>, preencha o que quiser: tipo sanguíneo, alergias, doenças, remédios.</li>
+<li>Toque em <b>Testar o alarme</b> para ver como funciona. O teste não envia nada.</li>
+</ol>
+<div class="tip">No modo motoboy (em Ajustes), a proteção liga junto com a sua jornada de trabalho.</div>`,
+
+`<div class="ill" style="background:#b3161b">!</div>
+<h2>SOS Queda: se você cair</h2>
+<ol>
+<li>O app percebe o impacto forte e a falta de movimento. Isso só vale depois que você passa de 20 km/h, para não disparar quando o celular cai da mão.</li>
+<li>Começa uma <b>contagem de 20 segundos</b> com bipes. Se estiver bem, toque em <b>Estou bem</b>.</li>
+<li>Se ninguém cancelar, o app <b>manda SMS</b> com a sua localização para todos os contatos, <b>liga para o 1º contato</b> e deixa o <b>192 (SAMU)</b> discado, esperando um toque. Também mostra botões para avisar pelo <b>WhatsApp</b>.</li>
+<li>Toca uma sirene, a lanterna pisca e a tela mostra <b>“Não tire o capacete”</b> e a sua ficha médica, também na tela bloqueada.</li>
+<li>Foi engano? Toque em <b>Foi alarme falso</b> para avisar os contatos.</li>
+</ol>
+<div class="tip">O Android não permite que um app ligue sozinho para o 192. Por isso ele fica discado, esperando o seu toque ou o de quem te socorrer.</div>`,
+
+`<div class="ill" style="background:#1f9d55">🔒</div>
+<h2>Seus dados</h2>
+<ul>
+<li>A <b>ficha médica</b> e os <b>contatos</b> ficam só no seu celular. Eles nunca vão para servidor nenhum.</li>
+<li>O app <b>não tem anúncios</b>.</li>
+<li>O envio das suas pesquisas de rota para melhorar o app é opcional. Você escolhe no aviso de privacidade.</li>
+<li>Você pode apagar tudo quando quiser, na página de <a href="privacidade.html">Privacidade</a>.</li>
+</ul>`,
+
+()=>`<div class="ill" style="background:#1d2126">⌂</div>
+<h2>Qual tela abre primeiro?</h2>
+<p class="lead">Escolha o módulo que aparece quando você abre o app. Dá para trocar a qualquer momento em <b>Ajuda</b> ou nos <b>Ajustes</b> do SOS Queda.</p>
+<div class="pick" role="radiogroup" aria-label="Tela inicial">
+<label><input type="radio" name="home" value="rota" ${home()==="rota"?"checked":""}><span>☂ Rota e Chuva<small>Para quem planeja viagens e quer saber da chuva</small></span></label>
+<label><input type="radio" name="home" value="sos" ${home()==="sos"?"checked":""}><span>✚ SOS Queda<small>Para motoboys e quem quer a proteção sempre à mão</small></span></label>
+</div>`
+];
+let i=0;
+const q=new URLSearchParams(location.search);
+if(q.get("p")==="inicio")i=STEPS.length-1;
+function render(){
+  const s=STEPS[i];$("main").innerHTML='<div class="step">'+(typeof s==="function"?s():s)+'</div>';
+  $("dots").innerHTML=STEPS.map((_,k)=>'<i class="'+(k===i?"on":"")+'"></i>').join("");
+  $("back").hidden=i===0;
+  const last=i===STEPS.length-1;
+  $("next").textContent=last?(first?"Começar":"Concluir"):"Próximo";
+  $("next").classList.toggle("go",last);
+  $("skip").hidden=last;
+  $("main").focus({preventScroll:true});scrollTo(0,0);
+}
+function finish(){
+  const r=document.querySelector('input[name=home]:checked');
+  set("rc_home",r?r.value:home());set("rc_tour_done","1");
+  location.href=home()==="sos"?"sos.html":"./?m=rota";
+}
+$("next").addEventListener("click",()=>{if(i<STEPS.length-1){i++;render()}else finish()});
+$("back").addEventListener("click",()=>{if(i>0){i--;render()}});
+$("skip").addEventListener("click",()=>{i=STEPS.length-1;render()});
+document.addEventListener("change",e=>{if(e.target.name==="home")set("rc_home",e.target.value)});
+let x0=null;
+addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;if(dx<0&&i<STEPS.length-1){i++;render()}else if(dx>0&&i>0){i--;render()}},{passive:true});
+render();
+})();
+</script>
+</body>
+</html>

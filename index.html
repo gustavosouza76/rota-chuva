@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Primeira vez: passo a passo. Depois: abre o módulo escolhido como tela inicial (Ajuda ou Ajustes do SOS). -->
+<script>(function(){try{var r=document.referrer||"",same=false;try{same=!!r&&new URL(r).host===location.host}catch(e){}
+if(!localStorage.getItem("rc_tour_done")){location.replace("ajuda.html");return}
+if(localStorage.getItem("rc_home")==="sos"&&!same&&location.search.indexOf("m=rota")<0)location.replace("sos.html")}catch(e){}})();</script>
 <!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 (function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
@@ -957,14 +961,14 @@ header.top{padding-top:10px!important}
 
 
     <footer class="attr">
-      <nav class="sitelinks" aria-label="Páginas do site"><a href="dicas-chuva.html">Dicas para pilotar na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a><button type="button" class="ghost" id="install" hidden style="font-size:14px;font-weight:600">Instalar o app</button></nav>
+      <nav class="sitelinks" aria-label="Páginas do site"><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas para pilotar na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a><button type="button" class="ghost" id="install" hidden style="font-size:14px;font-weight:600">Instalar o app</button></nav>
       <span>Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, estilo © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>. Rotas: <a href="https://project-osrm.org" target="_blank" rel="noopener">OSRM</a>. Busca: <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a> / Nominatim. Previsão: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Radar: <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>.</span>
     </footer>
   </aside>
 
   <main class="mapwrap">
     <div id="map" class="notranslate" translate="no" aria-label="Mapa"></div>
-    <div class="mobilehead"><span style="width:10px;height:10px;background:var(--amber);transform:rotate(45deg);display:inline-block"></span>Rota &amp; Chuva<a href="sos.html">✚ SOS</a></div>
+    <div class="mobilehead"><span style="width:10px;height:10px;background:var(--amber);transform:rotate(45deg);display:inline-block"></span>Rota &amp; Chuva<a href="sos.html">✚ SOS</a><a href="ajuda.html" aria-label="Como usar" style="background:#2a3036">?</a></div>
     <div class="tripbar" id="tripbar" hidden role="status"><div class="tx"><b id="trip-h">Viagem em andamento</b><span id="trip-t">Procurando o GPS…</span></div><button type="button" id="tripstop">Encerrar</button></div>
     <div class="rainalert" id="rainalert" hidden role="alert"></div>
     <div class="mapctl">
