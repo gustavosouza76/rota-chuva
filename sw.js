@@ -4,7 +4,7 @@
    - Fontes do Google: cópia salva, atualizada em segundo plano.
    - Rota e previsão NÃO passam por aqui: o próprio app guarda o resultado no aparelho (IndexedDB).
    - Analytics, APIs e o servidor de pesquisas (Firebase) não são guardados. */
-const VERSION="3.8.0";
+const VERSION="4.0.0";
 const SHELL="rc-shell-"+VERSION, TILES="rc-tiles-v1", FONTS="rc-fonts-v1";
 const MAX_TILES=2500;
 const SHELL_FILES=["./","index.html","lang.js","consent.js","sos.html","sos.js","tema.js","nuvem.js","ajuda.html","manifest.webmanifest",
