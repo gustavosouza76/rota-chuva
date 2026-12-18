@@ -5,7 +5,7 @@
 <!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 (function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
-gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -14,13 +14,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sobre · Rota &amp; Chuva</title>
 <meta name="description" content="O que é o Rota & Chuva e como ele calcula a chance de chuva em cada trecho da sua viagem de moto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6470572515578345" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#f3f4f2;--panel:#fff;--ink:#1b1f23;--muted:#5e6670;--line:#dde0dc;--asphalt:#1d2126;--amber:#f2a900;--link:#0b63b6;
 --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
@@ -45,6 +45,7 @@ p,li{max-width:68ch}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .bar{color:var(--muted)} footer a{color:var(--muted)}
 small{color:var(--muted)}
+.copy{margin-top:34px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -52,7 +53,7 @@ small{color:var(--muted)}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNLXZKDB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <header><div class="bar"><a class="logo notranslate" translate="no" href="./"><i></i>Rota &amp; Chuva</a>
-<nav aria-label="Menu"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html" aria-current="page">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a></nav><div data-langsel></div></div></header>
+<nav aria-label="Menu"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html" aria-current="page">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Fale conosco</a></nav><div data-langsel></div></div></header>
 <main>
 <h1>Sobre o Rota &amp; Chuva</h1>
 <p class="lead">Um planejador de viagem feito por quem anda de moto, para responder uma pergunta simples: vou pegar chuva no caminho?</p>
@@ -82,12 +83,27 @@ small{color:var(--muted)}
 <h2>Limites que você precisa conhecer</h2>
 <p>Previsão do tempo é probabilidade, não certeza. Uma chance de 30% significa que, em situações parecidas, chove em cerca de três de cada dez vezes. Pancadas de verão são localizadas e podem aparecer sem aviso. O tempo estimado de viagem também não conta paradas, trânsito pesado ou obras. Use o Rota &amp; Chuva para decidir melhor, e não para dispensar a capa de chuva no baú.</p>
 
-<div class="box"><strong>Gratuito e com anúncios.</strong> O Rota &amp; Chuva é gratuito. Os anúncios aparecem só nas telas de planejamento, nunca durante a viagem, e ajudam a manter o projeto no ar.</div>
+<h2>Alerta de chuva durante a viagem</h2>
+<p>Depois de planejar, toque em <strong>Iniciar viagem com alerta de chuva</strong>. O app acompanha o seu GPS, recalcula a que horas você vai passar por cada trecho à frente e avisa na tela e por voz, para você ouvir no capacete: “Atenção, chuva em 8 km, chance de 70%, por volta das 15h20”. Ele avisa quando a chuva aparece nos próximos 40 km e de novo quando ela está a 4 km. No app Android, o aviso funciona mesmo com a tela desligada ou com o Waze aberto.</p>
+
+<h2>SOS Queda</h2>
+<p>O segundo módulo do app é para motoboys e motociclistas. Ele percebe uma queda pelos sensores do celular: um impacto forte, seguido de parada e de falta de movimento. A proteção liga sozinha acima de 20 km/h (você ajusta), junto com a viagem e, no modo motoboy, junto com a jornada de trabalho.</p>
+<ol>
+<li><strong>Contagem de 20 segundos</strong> (de 10 a 60, você escolhe), com bipes e os botões “Estou bem” e “Preciso de ajuda agora”.</li>
+<li><strong>Se ninguém cancelar</strong>, o app manda SMS com o link da sua localização para todos os seus contatos, liga sozinho para o 1º contato e deixa o <strong>192 (SAMU)</strong> discado, esperando um toque. O Android não permite que um app ligue sozinho para números de emergência.</li>
+<li><strong>Depois da queda</strong>, toca uma sirene, a lanterna pisca e a tela mostra “Não tire o capacete” e a sua ficha médica (tipo sanguíneo, alergias, doenças), também na tela bloqueada.</li>
+<li><strong>Foi alarme falso?</strong> Um toque avisa os contatos por SMS. Tudo fica no histórico de alertas.</li>
+</ol>
+<p>Na versão do navegador, cada ligação ou SMS precisa de um toque seu e a detecção só funciona com a página aberta. O app Android faz tudo sozinho, mesmo com a tela desligada.</p>
+<p><a href="sos.html">Abrir o SOS Queda</a></p>
+
+<div class="box"><strong>Gratuito e sem anúncios.</strong> O Rota &amp; Chuva não tem anúncios. O projeto é mantido pela <a href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a>, de Gustavo Souza. A ficha médica e os contatos do SOS Queda ficam só no seu celular. <a href="privacidade.html">Veja a política de privacidade</a>.</div>
 
 <a class="cta" href="./">Planejar minha rota</a>
+<p class="copy"><small>© 2026-2027 <span class="notranslate" translate="no">Rota &amp; Chuva</span> · um app da <a class="gss notranslate" translate="no" href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a>. Todos os direitos reservados.</small></p>
 </main>
-<footer><div class="bar"><span>Rota &amp; Chuva · previsão de chuva por trecho para quem anda de moto</span>
-<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html" aria-current="page">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
+<footer><div class="bar"><span>© 2026-2027 <a href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a> · Rota &amp; Chuva</span>
+<nav aria-label="Rodapé"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html" aria-current="page">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Fale conosco</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
 <script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>

@@ -5,7 +5,7 @@
 <!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 (function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
-gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -14,13 +14,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Versões · Rota &amp; Chuva</title>
 <meta name="description" content="Histórico de versões do Rota & Chuva: datas, melhorias, erros corrigidos e problemas conhecidos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6470572515578345" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#f3f4f2;--panel:#fff;--ink:#1b1f23;--muted:#5e6670;--line:#dde0dc;--asphalt:#1d2126;--amber:#f2a900;--link:#0b63b6;
 --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
@@ -60,13 +60,58 @@ small{color:var(--muted)}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNLXZKDB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <header><div class="bar"><a class="logo notranslate" translate="no" href="./"><i></i>Rota &amp; Chuva</a>
-<nav aria-label="Menu"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a></nav><div data-langsel></div></div></header>
+<nav aria-label="Menu"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Fale conosco</a></nav><div data-langsel></div></div></header>
 <main>
 <h1>Versões</h1>
 <p class="lead">O que mudou em cada versão do Rota &amp; Chuva: melhorias, erros corrigidos e problemas que já conhecemos.</p>
 
+<article class="ver" id="v4.1">
+<header><h2>Versão 4.1</h2><span class="tag">Atual</span><span class="date">18 de dezembro de 2026</span></header>
+<h3>Melhorias</h3>
+<ul>
+<li><strong>Primeira versão da Google Play</strong>, publicada pela GSS Consultoria. Pronta para o Android 16.</li>
+<li><strong>Telas no Android 15 e 16:</strong> o conteúdo não fica escondido atrás da barra de status, da barra de navegação ou do teclado, e o botão Voltar continua voltando para a página anterior.</li>
+<li><strong>Notificações</strong> com ícone próprio (gota de chuva) na barra do celular.</li>
+</ul>
+<h3>Erros corrigidos</h3>
+<ul>
+<li>Uma rota sem pontos podia fechar o app ao iniciar a viagem com alerta de chuva.</li>
+<li>O SOS Queda podia parar de funcionar quando o Android reiniciava o serviço com o app fechado.</li>
+</ul>
+</article>
+
+<article class="ver" id="v4.0">
+<header><h2>Versão 4.0</h2><span class="date">13 de dezembro de 2026</span></header>
+<h3>Melhorias</h3>
+<ul>
+<li><strong>GSS Consultoria:</strong> o app passa a ser publicado pela GSS Consultoria, que é a controladora dos dados na política de privacidade.</li>
+</ul>
+<ul>
+<li><strong>Dois módulos: Rota e Chuva e SOS Queda.</strong> Os botões no topo trocam de módulo.</li>
+<li><strong>Alerta de chuva durante a viagem:</strong> toque em “Iniciar viagem com alerta de chuva”. O app acompanha o GPS e avisa na tela e por voz, para ouvir no capacete: “Atenção, chuva em 8 km, chance de 70%, por volta das 15h20”. Avisa quando a chuva aparece nos próximos 40 km e de novo a 4 km. A previsão é atualizada a cada 15 minutos.</li>
+<li><strong>SOS Queda:</strong> detecta queda de moto pelos sensores (impacto forte, depois parada e falta de movimento), com sensibilidade baixa, média ou alta. Liga sozinho acima de 20 km/h (ajustável), junto com a viagem e, no modo motoboy, junto com a jornada de trabalho.</li>
+<li><strong>Contagem para cancelar</strong> de 20 s (de 10 a 60), com bipes e os botões “Estou bem” e “Preciso de ajuda agora”.</li>
+<li><strong>Socorro:</strong> SMS com o link da localização para todos os contatos, ligação para o 1º contato e o 192 (SAMU) discado, esperando um toque. Depois: sirene, lanterna piscando, aviso “Não tire o capacete” e ficha médica na tela bloqueada.</li>
+<li><strong>Ficha médica e contatos</strong> preenchidos no próprio app, guardados só no celular. Botão “Foi alarme falso”, que avisa os contatos por SMS, e histórico de alertas.</li>
+<li><strong>Passo a passo (Como usar):</strong> aparece na primeira vez que você abre o app e fica no menu “Como usar”. Explica cada módulo e deixa você escolher qual tela abre primeiro (dá para trocar nos Ajustes do SOS Queda).</li>
+<li><strong>Fale conosco:</strong> nova página com o autor, e-mail, LinkedIn, Instagram e WhatsApp, e um formulário (sugestões, dúvidas, problemas ou outro) que abre o WhatsApp ou o e-mail com a mensagem pronta.</li>
+<li><strong>Aparência:</strong> escolha fundo escuro, claro ou alto contraste (letras brancas e amarelas sobre preto). Corrigidos os horários de saída e chegada, que ficavam escuros sobre fundo escuro.</li>
+<li><strong>Número de emergência à sua escolha:</strong> 192 SAMU (padrão), 190 Polícia, 191 PRF, 193 Bombeiros ou outro número que você definir, como a base da empresa.</li>
+<li><strong>Servidor mais protegido:</strong> o banco só aceita os campos de rota previstos, com tipo e tamanho máximos.</li>
+<li><strong>Aviso pelo WhatsApp:</strong> a tela de socorro mostra um botão para cada contato, com a mensagem e a localização prontas.</li>
+<li><strong>Sem anúncios.</strong> Saíram o AdSense, os espaços de anúncio e o anúncio de tela cheia.</li>
+<li><strong>Privacidade revisada pela LGPD:</strong> onde ficam os dados de saúde, quem acessa e como apagar. Envio das pesquisas de rota ao servidor do projeto só com o seu consentimento, separado e desmarcado por padrão.</li>
+</ul>
+<h3>Problemas conhecidos</h3>
+<ul>
+<li>No navegador, a detecção de queda só funciona com a página aberta e a tela ligada, e cada ligação ou SMS precisa de um toque. O app Android faz tudo sozinho.</li>
+<li>O alerta de chuva usa a previsão por hora de cada trecho. Pancadas rápidas e muito localizadas podem não aparecer.</li>
+<li>A detecção de queda ainda está em teste com motociclistas e pode disparar sem queda ou não perceber uma queda leve.</li>
+</ul>
+</article>
+
 <article class="ver" id="v2.1">
-<header><h2>Versão 2.1</h2><span class="tag">Atual</span><span class="date">28 de novembro de 2026</span></header>
+<header><h2>Versão 2.1</h2><span class="date">28 de novembro de 2026</span></header>
 <h3>Melhorias</h3>
 <ul>
 <li><strong>Funciona sem internet:</strong> as últimas 8 rotas consultadas ficam salvas no aparelho, com o traçado, a previsão por trecho e as imagens do mapa ao longo do caminho. Se a conexão cair na estrada, o app mostra a rota e a chuva prevista com o aviso “Offline · dados de HH:MM”. Quando a internet volta, atualiza sozinho.</li>
@@ -143,11 +188,11 @@ small{color:var(--muted)}
 </ul>
 </article>
 
-<p><small>Achou um erro? Conte para nós na página de <a href="contato.html">Contato</a>.</small></p>
+<p><small>Achou um erro? Conte para nós na página de <a href="contato.html">Fale conosco</a>.</small></p>
 <a class="cta" href="./">Planejar minha rota</a>
 </main>
 <footer><div class="bar"><span>Rota &amp; Chuva · previsão de chuva por trecho para quem anda de moto</span>
-<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
+<nav aria-label="Rodapé"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html" aria-current="page">Versões</a><a href="privacidade.html">Privacidade</a><a href="contato.html">Fale conosco</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
 <script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>

@@ -5,7 +5,7 @@
 <!-- Consentimento (LGPD): cookies do Google ficam negados até a pessoa aceitar -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 (function(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}var g=c==="all"?"granted":"denied";
-gtag("consent","default",{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:g,functionality_storage:"granted",security_storage:"granted",wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -14,13 +14,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
 <link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Política de privacidade · Rota &amp; Chuva</title>
-<meta name="description" content="Como o Rota & Chuva trata seus dados, quais serviços externos usa e como funcionam os cookies e anúncios do Google AdSense.">
+<meta name="description" content="Como o Rota & Chuva e o SOS Queda tratam seus dados pela LGPD: onde ficam a ficha médica e os contatos, quem acessa e como apagar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6470572515578345" crossorigin="anonymous"></script>
 <style>
 :root{--bg:#f3f4f2;--panel:#fff;--ink:#1b1f23;--muted:#5e6670;--line:#dde0dc;--asphalt:#1d2126;--amber:#f2a900;--link:#0b63b6;
 --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--f-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
@@ -45,6 +45,10 @@ p,li{max-width:68ch}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .bar{color:var(--muted)} footer a{color:var(--muted)}
 small{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0;min-width:640px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-family:var(--f-display);font-size:17px}
+.copy{margin-top:34px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -52,97 +56,155 @@ small{color:var(--muted)}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MNLXZKDB" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <header><div class="bar"><a class="logo notranslate" translate="no" href="./"><i></i>Rota &amp; Chuva</a>
-<nav aria-label="Menu"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Contato</a></nav><div data-langsel></div></div></header>
+<nav aria-label="Menu"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Fale conosco</a></nav><div data-langsel></div></div></header>
 <main>
 <h1>Política de privacidade</h1>
-<p class="lead">Última atualização: 28 de novembro de 2026.</p>
+<p class="lead">Última atualização: 12 de dezembro de 2026. Vale para o site e para o app Android do Rota &amp; Chuva, com os módulos Rota e Chuva e SOS Queda.</p>
 
-<p>Esta política explica quais informações o site Rota &amp; Chuva (<a href="https://gustavosouza76.github.io/rota-chuva/">gustavosouza76.github.io/rota-chuva</a>) usa, para quê, e quais escolhas você tem. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
+<p>Esta política explica quais dados o Rota &amp; Chuva (<a href="https://gustavosouza76.github.io/rota-chuva/">gustavosouza76.github.io/rota-chuva</a>) usa, onde eles ficam guardados, quem tem acesso e como você apaga tudo. Ela segue a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
 
-<h2>O que o Rota &amp; Chuva não faz</h2>
-<p>Não pedimos cadastro, não temos login e não mantemos servidor próprio com dados dos usuários. Não vendemos dados pessoais.</p>
+<div class="box"><strong>Em resumo:</strong>
+<ul style="margin:8px 0 0">
+<li>A <strong>ficha médica</strong> e os <strong>contatos de emergência</strong> ficam <strong>só no seu celular</strong>. Nunca vão para servidor nenhum, nem para o nosso.</li>
+<li>As <strong>pesquisas de rota</strong> só vão para o nosso servidor se você marcar essa opção. Ela vem desmarcada.</li>
+<li>O app <strong>não tem anúncios</strong> e não vende dados.</li>
+<li>Você apaga tudo nesta página, a qualquer momento.</li>
+</ul></div>
 
-<h2>Dados usados para planejar a rota</h2>
-<ul>
-<li><strong>Endereços de saída e destino</strong> que você digita, e as coordenadas correspondentes.</li>
-<li><strong>Sua localização</strong>, apenas se você tocar em "Usar minha localização" e autorizar no navegador.</li>
-<li><strong>Horário de saída</strong> escolhido.</li>
-</ul>
-<p>Para calcular a rota e a previsão, essas informações são enviadas diretamente do seu navegador para os serviços abaixo, que têm suas próprias políticas de privacidade:</p>
-<ul>
-<li>Photon (Komoot) e Nominatim (OpenStreetMap), para busca de endereços;</li>
-<li>OSRM (Project OSRM), para o cálculo da rota;</li>
-<li>Open-Meteo, para a previsão do tempo nos pontos da rota;</li>
-<li>RainViewer, para o radar de chuva, se você ativar;</li>
-<li>CARTO, Esri e OpenStreetMap, para as imagens do mapa.</li>
-</ul>
-<h2 id="aparelho">Dados guardados no seu aparelho</h2>
-<p>Para lembrar das suas pesquisas e funcionar sem internet no meio da viagem, o Rota &amp; Chuva guarda algumas informações <strong>somente no seu navegador</strong>. Elas não são enviadas a nenhum servidor nosso, e nós não temos acesso a elas.</p>
-<ul>
-<li><strong>Última rota e histórico</strong> das últimas 8 rotas consultadas (nomes e coordenadas de saída e destino, data da consulta). Servem para preencher os campos e mostrar as "Rotas recentes".</li>
-<li><strong>Cópia da rota e da previsão</strong> dessas rotas (traçado, trechos e previsão por hora), para você ver a rota e a chance de chuva se a conexão cair. Quando isso acontece, o app avisa "Offline · dados de HH:MM".</li>
-<li><strong>Imagens do mapa</strong> ao longo das rotas consultadas e as páginas do site, para o mapa aparecer sem internet. Ficam no máximo cerca de 2.500 imagens; as mais antigas são apagadas sozinhas.</li>
-<li><strong>Preferências</strong>: leitura em voz alta ligada ou desligada, radar ligado ou desligado, idioma escolhido (cookie <code>googtrans</code> do Google Tradutor) e sua escolha sobre cookies.</li>
-</ul>
-<p>Esses dados são essenciais para o funcionamento que você pediu (base legal: execução do serviço solicitado e legítimo interesse, art. 7º da LGPD) e ficam no aparelho até você apagar. Você pode apagar tudo a qualquer momento no botão abaixo, no link "Apagar histórico deste aparelho" do planejador ou limpando os dados do site no navegador.</p>
+<h2 id="controlador">Quem cuida dos seus dados</h2>
+<p>O controlador dos dados é a <strong><a href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a></strong>, empresa que publica o Rota &amp; Chuva. O encarregado pelo tratamento de dados (art. 41 da LGPD) é Gustavo Souza. Para qualquer pedido sobre seus dados, use a página de <a href="contato.html">contato</a>. Respondemos em até 15 dias.</p>
 
-<h2 id="cookies">Cookies e sua escolha</h2>
-<p>Na primeira visita mostramos um aviso para você escolher:</p>
+<h2 id="tabela">Quais dados, onde ficam e por quanto tempo</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Dado</th><th>Onde fica</th><th>Para quê</th><th>Base legal</th><th>Até quando</th></tr></thead>
+<tbody>
+<tr><td><strong>Ficha médica</strong> (nome, tipo sanguíneo, alergias, doenças, remédios, plano de saúde)</td><td>Só no celular</td><td>Mostrar para quem for te socorrer depois de uma queda</td><td>Consentimento específico e destacado (art. 11, I) e proteção da vida (art. 11, II, e)</td><td>Até você apagar</td></tr>
+<tr><td><strong>Contatos de emergência</strong> (nome e telefone)</td><td>Só no celular</td><td>Ligar e mandar SMS quando o socorro for acionado</td><td>Proteção da vida (art. 7º, VII) e execução do serviço pedido (art. 7º, V)</td><td>Até você apagar</td></tr>
+<tr><td><strong>Histórico de alertas</strong> do SOS Queda</td><td>Só no celular</td><td>Você conferir alarmes, cancelamentos e socorros</td><td>Execução do serviço (art. 7º, V)</td><td>Últimos 50 alertas, ou até você apagar</td></tr>
+<tr><td><strong>Localização</strong> (GPS)</td><td>Usada na hora, não é guardada</td><td>Velocidade para ligar a proteção, aviso de chuva no caminho, link do mapa no SMS de socorro</td><td>Execução do serviço (art. 7º, V) e proteção da vida (art. 7º, VII)</td><td>Não fica guardada</td></tr>
+<tr><td><strong>Rotas consultadas</strong> e previsão</td><td>No celular</td><td>Rotas recentes e uso sem internet</td><td>Execução do serviço (art. 7º, V)</td><td>Últimas 8 rotas, ou até você apagar</td></tr>
+<tr><td><strong>Pesquisas de rota e viagens</strong> (origem, destino, horário, chance de chuva)</td><td>Servidor do projeto (Google Firebase), <strong>só se você aceitar</strong></td><td>Entender o uso e melhorar os alertas</td><td>Consentimento (art. 7º, I)</td><td>Até 24 meses, ou até você apagar</td></tr>
+<tr><td><strong>Estatísticas de visita</strong></td><td>Google Analytics, <strong>só se você aceitar</strong></td><td>Contar visitas e páginas mais usadas</td><td>Consentimento (art. 7º, I)</td><td>Conforme o Google (até 14 meses)</td></tr>
+</tbody></table></div>
+
+<h2 id="saude">Ficha médica e contatos: dados sensíveis</h2>
+<p>Informação de saúde é <strong>dado pessoal sensível</strong> pela LGPD (art. 5º, II). Por isso o SOS Queda foi feito para que esses dados não saiam do seu celular.</p>
+<h3>Armazenamento</h3>
 <ul>
-<li><strong>Só os essenciais</strong>: o app usa apenas os dados no aparelho descritos acima. Os cookies do Google Analytics e de anúncios personalizados ficam desligados. Os anúncios continuam aparecendo, mas sem personalização.</li>
-<li><strong>Aceitar todos</strong>: além dos essenciais, o Google pode usar cookies para medir as visitas (Google Analytics) e personalizar anúncios (Google AdSense).</li>
+<li><strong>No app Android:</strong> na área privada do app, dentro do armazenamento interno do celular. O Android não deixa outros apps lerem essa área. O backup automático na nuvem do Google está desligado para esses dados.</li>
+<li><strong>No navegador:</strong> no armazenamento local do navegador (localStorage), só naquele aparelho e naquele navegador.</li>
+<li>Não existe cópia em servidor. A página do SOS Queda não carrega Google Analytics nem outros serviços de terceiros.</li>
 </ul>
-<p>Usamos o modo de consentimento do Google: enquanto você não aceitar, as ferramentas do Google funcionam com os cookies de medição e publicidade desligados. Você pode mudar de ideia quando quiser.</p>
+<h3>Acesso</h3>
+<ul>
+<li>Só você, abrindo o app no seu celular.</li>
+<li><strong>Depois de uma queda</strong>, a ficha aparece na tela de socorro e na tela bloqueada, para quem for te socorrer conseguir ler sem desbloquear o celular. Você pode desligar isso em Ajustes &gt; “Ficha médica na tela bloqueada”.</li>
+<li>A ficha <strong>não vai no SMS</strong>. O SMS de socorro leva só a sua mensagem e o link do mapa com a sua localização.</li>
+<li>Nós, desenvolvedores, não temos acesso à ficha nem aos contatos.</li>
+</ul>
+<h3>Exclusão</h3>
+<ul>
+<li>Na aba Ficha do SOS Queda, toque em <strong>Apagar ficha</strong>.</li>
+<li>Em Ajustes do SOS Queda, toque em <strong>Apagar todos os dados do SOS Queda</strong> (ficha, contatos, ajustes e histórico).</li>
+<li>Ou use o botão <strong>Apagar meus dados deste aparelho</strong>, abaixo.</li>
+<li>Desinstalar o app também apaga tudo.</li>
+</ul>
+<h3>Contatos de emergência são dados de outras pessoas</h3>
+<p>Ao cadastrar alguém, avise essa pessoa de que ela pode receber uma ligação e SMS seus em caso de queda. Os números são usados só para isso.</p>
+
+<h2 id="localizacao">Localização e serviços externos</h2>
+<p>A localização é usada na hora e não fica guardada. Para calcular a rota e a previsão, o seu navegador ou o app envia endereços e coordenadas diretamente para estes serviços, que têm suas próprias políticas: Photon (Komoot) e Nominatim (OpenStreetMap), para busca de endereços; OSRM, para a rota; Open-Meteo, para a previsão; RainViewer, para o radar; CARTO, Esri e OpenStreetMap, para as imagens do mapa. O Google Tradutor só é usado se você trocar o idioma.</p>
+<p>Quando o socorro é acionado, a localização vai por SMS, pela sua operadora, só para os seus contatos de emergência.</p>
+
+<h2 id="servidor">Pesquisas de rota no servidor (opcional)</h2>
+<p>Se você marcar <strong>“Também aceito enviar minhas pesquisas de rota”</strong> no aviso de privacidade, o app envia para o banco de dados do projeto, no Google Firebase:</p>
+<ul>
+<li>um código aleatório do aparelho, sem nome, e-mail ou telefone;</li>
+<li>a origem e o destino pesquisados (texto e coordenadas arredondadas para cerca de 100 metros), o horário de saída, a distância e a chance de chuva;</li>
+<li>o início e o fim das viagens com alerta de chuva e quantos alertas houve.</li>
+</ul>
+<p><strong>Nunca são enviados:</strong> ficha médica, contatos de emergência, histórico do SOS Queda, a localização do socorro ou o trajeto percorrido ponto a ponto.</p>
+<p>Só o responsável pelo projeto acessa esses dados, com login da conta Google dele no console do Firebase. Pelo app, cada aparelho só consegue ler e apagar o que ele mesmo enviou. O Google atua como operador e pode guardar os dados fora do Brasil, com as garantias do art. 33 da LGPD. Os dados ficam guardados por até 24 meses.</p>
+
+<h2 id="cookies">Cookies e estatísticas</h2>
+<p>O app não tem anúncios e não usa cookies de publicidade. Na primeira visita você escolhe:</p>
+<ul>
+<li><strong>Só os essenciais:</strong> só os dados no aparelho descritos acima.</li>
+<li><strong>Aceitar todos:</strong> além dos essenciais, o Google Analytics (pelo Google Tag Manager) usa cookies para contar visitas, páginas vistas, tipo de aparelho e região aproximada. Não enviamos ao Google os endereços que você pesquisa nem nada do SOS Queda.</li>
+</ul>
+<p>Usamos o modo de consentimento do Google: até você aceitar, a medição fica desligada. Você também pode instalar o <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">complemento de desativação do Google Analytics</a>.</p>
+
 <div class="box" id="gerenciar">
-<p style="margin-top:0"><strong>Sua escolha atual:</strong> <span id="cur-consent">ainda não escolhida</span></p>
+<p style="margin-top:0"><strong>Suas escolhas</strong></p>
+<p style="margin:0 0 6px">Cookies: <span id="cur-consent">ainda não escolhida</span></p>
+<label style="display:flex;gap:10px;align-items:flex-start;margin:6px 0 14px;cursor:pointer"><input type="checkbox" id="share" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Enviar minhas pesquisas de rota para o servidor do Rota &amp; Chuva (opcional)</span></label>
 <p class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:0">
 <button type="button" class="cta" style="cursor:pointer;font-size:16px" data-consent-open>Mudar escolha de cookies</button>
 <button type="button" class="cta" style="cursor:pointer;font-size:16px;background:transparent;color:inherit;border-color:var(--line)" id="wipe">Apagar meus dados deste aparelho</button>
+<button type="button" class="cta" style="cursor:pointer;font-size:16px;background:transparent;color:inherit;border-color:var(--line)" id="wipecloud">Apagar meus dados do servidor</button>
 </p>
-<p id="wipe-ok" hidden style="margin-bottom:0"><strong>Pronto.</strong> Histórico, rotas salvas, imagens do mapa, preferências e escolha de cookies foram apagados deste aparelho.</p>
+<p id="wipe-ok" hidden style="margin-bottom:0" role="status"></p>
+<p style="margin-bottom:0"><small id="cloud-id"></small></p>
 </div>
 
-<h2>Publicidade e cookies (Google AdSense)</h2>
-<p>Usamos o Google AdSense para exibir anúncios. Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base em visitas anteriores do usuário a este e a outros sites.</p>
+<h2 id="android">Permissões do app Android</h2>
 <ul>
-<li>O uso de cookies de publicidade permite que o Google e seus parceiros veiculem anúncios para você com base nas suas visitas a este e/ou a outros sites na internet.</li>
-<li>Você pode desativar a publicidade personalizada nas <a href="https://adssettings.google.com/" target="_blank" rel="noopener">Configurações de anúncios do Google</a>.</li>
-<li>Também é possível desativar cookies de fornecedores terceiros para publicidade personalizada em <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>.</li>
-<li>Saiba mais sobre como o Google usa dados em <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Como o Google usa informações de sites ou apps que utilizam nossos serviços</a>.</li>
+<li><strong>Localização:</strong> velocidade para ligar a proteção, aviso de chuva no caminho e link do mapa no socorro. Usada com o app aberto ou com a proteção ativa (aparece uma notificação fixa enquanto ela estiver ligada).</li>
+<li><strong>Telefone (fazer ligações):</strong> ligar sozinho para o seu 1º contato depois de uma queda sem resposta.</li>
+<li><strong>SMS (enviar):</strong> avisar seus contatos com a localização, e avisar que foi alarme falso. O app não lê seus SMS.</li>
+<li><strong>Notificações e tela cheia:</strong> manter a proteção ativa com a tela desligada e mostrar o alarme e a ficha médica na tela bloqueada.</li>
+<li><strong>Microfone:</strong> só quando você toca no botão de falar a rota.</li>
+<li><strong>Lanterna e vibração:</strong> sinalizar o local da queda.</li>
 </ul>
-<p>Os anúncios só são personalizados se você escolher "Aceitar todos" no aviso de cookies.</p>
 
-<h2>Estatísticas de acesso (Google Analytics)</h2>
-<p>Usamos o Google Tag Manager e o Google Analytics para entender, de forma agregada, quantas pessoas visitam o site, quais páginas são mais usadas e de que tipo de aparelho elas acessam. Essas ferramentas usam cookies e coletam dados como páginas visitadas, tempo de visita, tipo de navegador e localização aproximada (cidade ou região). Não enviamos ao Google os endereços que você digita no planejador.</p>
-<p>Os cookies do Analytics só são usados se você escolher "Aceitar todos" no aviso de cookies. Você também pode impedir a coleta instalando o <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">complemento de desativação do Google Analytics</a> ou bloqueando cookies de terceiros no navegador. Saiba mais em <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de Privacidade do Google</a>.</p>
+<h2 id="seguranca">Segurança</h2>
+<p>Os dados no celular ficam na área privada do app ou do navegador, protegidos pelo bloqueio de tela e pela criptografia do próprio Android. O tráfego com os serviços externos e com o servidor usa HTTPS. No servidor, regras de acesso impedem que um aparelho leia os dados de outro. Se houver um incidente de segurança que possa te afetar, avisaremos você e a ANPD, como manda o art. 48 da LGPD.</p>
 
-<h2>Seus direitos</h2>
-<p>Pela LGPD, você pode pedir informações sobre o tratamento de dados, correção ou exclusão. Como não guardamos dados pessoais em servidor próprio, a maior parte do controle está no seu navegador: você pode negar a localização, limpar os dados do site e bloquear cookies de terceiros. Para outras solicitações, use a página de <a href="contato.html">contato</a>.</p>
+<h2 id="direitos">Seus direitos</h2>
+<p>Pela LGPD (art. 18), você pode: confirmar se tratamos seus dados e ter acesso a eles; corrigir dados; pedir anonimização, bloqueio ou exclusão; pedir a portabilidade; saber com quem compartilhamos; e retirar o consentimento a qualquer momento, sem prejuízo do que já foi feito com base nele.</p>
+<p>Os dados do celular você vê, corrige e apaga no próprio app. Os dados do servidor você apaga no botão acima. Para os demais pedidos, use o <a href="contato.html">contato</a> e informe o código do aparelho mostrado acima. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener">ANPD</a>).</p>
+
+<h2>Limites do SOS Queda</h2>
+<p>O SOS Queda é um auxílio e não substitui o socorro profissional. Ele depende de bateria, sinal de celular, GPS e das permissões dadas, e pode não perceber uma queda ou disparar sem queda. O Android não permite que apps liguem sozinhos para o 192.</p>
 
 <h2>Crianças</h2>
 <p>O Rota &amp; Chuva é voltado a motociclistas habilitados e não se destina a menores de 18 anos.</p>
 
 <h2>Mudanças nesta política</h2>
-<p>Podemos atualizar esta política quando o site mudar. A data no topo da página mostra a versão mais recente.</p>
+<p>Podemos atualizar esta política quando o app mudar. A data no topo mostra a versão mais recente. Se a mudança envolver novos usos dos seus dados, pediremos seu consentimento de novo.</p>
+<p class="copy"><small>© 2026-2027 <span class="notranslate" translate="no">Rota &amp; Chuva</span> · um app da <a class="gss notranslate" translate="no" href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a>. Todos os direitos reservados.</small></p>
 </main>
-<footer><div class="bar"><span>Rota &amp; Chuva · previsão de chuva por trecho para quem anda de moto</span>
-<nav aria-label="Rodapé"><a href="./">Planejar rota</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Contato</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
+<footer><div class="bar"><span>© 2026-2027 <a href="https://gssconsultoria.com.br/" target="_blank" rel="noopener">GSS Consultoria</a> · Rota &amp; Chuva</span>
+<nav aria-label="Rodapé"><a href="./">Rota e Chuva</a><a href="sos.html">SOS Queda</a><a href="ajuda.html">Como usar</a><a href="dicas-chuva.html">Dicas na chuva</a><a href="sobre.html">Sobre</a><a href="versoes.html">Versões</a><a href="privacidade.html" aria-current="page">Privacidade</a><a href="contato.html">Fale conosco</a><a href="privacidade.html#cookies" data-consent-open>Cookies</a></nav></div></footer>
 <script>
 (function(){
+function $(id){return document.getElementById(id)}
 function show(){var c=null;try{c=localStorage.getItem("rc_consent")}catch(e){}
-  var el=document.getElementById("cur-consent");el.textContent=c==="all"?"todos os cookies aceitos":c==="essential"?"só os essenciais":"ainda não escolhida"}
+  $("cur-consent").textContent=c==="all"?"todos os cookies aceitos":c==="essential"?"só os essenciais":"ainda não escolhida";
+  $("share").checked=!!(window.rcConsent&&rcConsent.share());
+  var id=window.RCCloud&&RCCloud.id();$("cloud-id").textContent=id?"Código deste aparelho no servidor: "+id:"Este aparelho não enviou nada ao servidor.";
+  $("wipecloud").hidden=!id}
+function msg(t){var el=$("wipe-ok");el.innerHTML=t;el.hidden=false}
 document.addEventListener("rc-consent",show);
-document.addEventListener("DOMContentLoaded",function(){show();
-  document.getElementById("wipe").addEventListener("click",async function(){
-    try{Object.keys(localStorage).filter(function(k){return k.indexOf("rc_")===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+addEventListener("load",function(){show();
+  $("share").addEventListener("change",function(){if(window.rcConsent)rcConsent.setShare(this.checked);msg(this.checked?"<strong>Pronto.</strong> Suas próximas pesquisas de rota serão enviadas ao servidor.":"<strong>Pronto.</strong> Nada mais será enviado ao servidor. Para apagar o que já foi enviado, use o botão ao lado.")});
+  $("wipecloud").addEventListener("click",function(){
+    if(!window.RCCloud)return;msg("Apagando…");
+    RCCloud.wipe().then(function(n){msg("<strong>Pronto.</strong> "+n+" registro(s) deste aparelho foram apagados do servidor.");show()}).catch(function(){msg("Não consegui falar com o servidor agora. Tente de novo com internet ou peça a exclusão pelo contato, informando o código do aparelho.")});
+  });
+  $("wipe").addEventListener("click",async function(){
+    try{Object.keys(localStorage).filter(function(k){return k.indexOf("rc_")===0||k==="sosq"}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+    try{if(window.RCNative&&RCNative.sosWipe)RCNative.sosWipe()}catch(e){}
     try{indexedDB.deleteDatabase("rota-chuva")}catch(e){}
     try{if(window.caches){var ks=await caches.keys();await Promise.all(ks.filter(function(k){return k.indexOf("rc-")===0}).map(function(k){return caches.delete(k)}))}}catch(e){}
     (window.dataLayer=window.dataLayer||[]).push(["consent","update",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied"}]);
-    show();document.getElementById("wipe-ok").hidden=false;
+    show();msg("<strong>Pronto.</strong> Ficha médica, contatos, histórico do SOS Queda, rotas salvas, imagens do mapa, preferências e escolha de cookies foram apagados deste aparelho. Se você enviou pesquisas ao servidor, apague-as no outro botão antes, porque o código do aparelho também foi apagado.");
   });
 });
 })();
 </script>
+<script src="nuvem.js"></script>
 <script src="consent.js" defer></script>
 <script src="lang.js" defer></script>
 </body>

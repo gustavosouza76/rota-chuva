@@ -1,0 +1,66 @@
+rules_version = '2';
+// Regras do Firestore do Rota & Chuva (versão reforçada, 3.5).
+// - O app grava eventos (pesquisas de rota e viagens) com login anônimo. O anônimo só grava.
+// - Cada aparelho só lê e apaga os próprios eventos (direito de exclusão da LGPD).
+// - Ninguém lê os dados dos outros pelo app. Só o dono do projeto vê tudo, no console do
+//   Firebase, com a conta Google dele.
+// - Cada campo tem tipo e tamanho máximo, para impedir que alguém use o banco para guardar
+//   outra coisa (lixo, textos grandes, dados pessoais).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function numero(v) { return v is int || v is float; }
+
+    function dadosBusca(d) {
+      return d.keys().hasOnly(['origem', 'destino', 'origem_lat', 'origem_lon', 'destino_lat',
+          'destino_lon', 'saida', 'km', 'minutos', 'chuva_max', 'trechos_chuva', 'trechos',
+          'melhor_saida'])
+        && texto(d.get('origem', ''), 160) && texto(d.get('destino', ''), 160)
+        && numero(d.get('origem_lat', 0)) && numero(d.get('origem_lon', 0))
+        && numero(d.get('destino_lat', 0)) && numero(d.get('destino_lon', 0))
+        && texto(d.get('saida', ''), 30) && texto(d.get('melhor_saida', ''), 30)
+        && numero(d.get('km', 0)) && numero(d.get('minutos', 0))
+        && numero(d.get('chuva_max', 0)) && numero(d.get('trechos_chuva', 0))
+        && numero(d.get('trechos', 0));
+    }
+    function dadosInicio(d) {
+      return d.keys().hasOnly(['km_rota', 'destino'])
+        && numero(d.get('km_rota', 0)) && texto(d.get('destino', ''), 120);
+    }
+    function dadosFim(d) {
+      return d.keys().hasOnly(['km_percorridos', 'alertas_chuva', 'minutos', 'chegou'])
+        && numero(d.get('km_percorridos', 0)) && numero(d.get('alertas_chuva', 0))
+        && numero(d.get('minutos', 0)) && d.get('chegou', false) is bool;
+    }
+    function dadosAlerta(d) {
+      return d.keys().hasOnly(['km', 'chance'])
+        && numero(d.get('km', 0)) && numero(d.get('chance', 0));
+    }
+
+    match /eventos/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'tipo', 'em', 'plataforma', 'versao', 'idioma', 'dados'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.em is timestamp
+        && request.resource.data.em > request.time - duration.value(10, 'm')
+        && request.resource.data.em < request.time + duration.value(10, 'm')
+        && request.resource.data.plataforma in ['web', 'android']
+        && texto(request.resource.data.versao, 10)
+        && texto(request.resource.data.idioma, 8)
+        && request.resource.data.dados is map
+        && (
+          (request.resource.data.tipo == 'busca' && dadosBusca(request.resource.data.dados))
+          || (request.resource.data.tipo == 'viagem_inicio' && dadosInicio(request.resource.data.dados))
+          || (request.resource.data.tipo == 'viagem_fim' && dadosFim(request.resource.data.dados))
+          || (request.resource.data.tipo == 'alerta_chuva' && dadosAlerta(request.resource.data.dados))
+        );
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

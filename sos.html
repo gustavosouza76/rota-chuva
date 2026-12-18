@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOS Queda · Rota &amp; Chuva</title>
+<meta name="description" content="SOS Queda: se você cair de moto e não responder, o app avisa sua família com a localização e deixa o SAMU 192 a um toque.">
+<meta name="theme-color" content="#e3262b" data-fixed>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="tema.js"></script>
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<!-- Esta página não carrega Google Tag Manager nem Analytics: aqui ficam a ficha médica e os contatos. -->
+<style>
+:root{color-scheme:light dark;
+--bg:#f4f4f2;--card:#ffffff;--ink:#16181b;--sub:#5d636b;--line:#e2e3e0;
+--red:#e3262b;--redDk:#b3161b;--yel:#ffd21f;--ok:#1f9d55;--amber:#f2a900}
+@media (prefers-color-scheme:dark){:root{--bg:#101214;--card:#1c1f23;--ink:#f1f2f3;--sub:#a3a9b1;--line:#2c3036}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.mods{display:grid;grid-template-columns:1fr 1fr;background:#1d2126;padding:max(8px,env(safe-area-inset-top)) 8px 8px;gap:6px;position:sticky;top:0;z-index:20}
+.mods a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;color:#e9ebe8;text-decoration:none;font:700 17px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.mods a[aria-current=page]{background:var(--red);color:#fff}
+.mods a:not([aria-current]){background:#2a3036}
+.view{flex:1;width:100%;max-width:560px;margin:0 auto;padding:14px 16px 96px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tabs button{background:none;border:0;padding:8px 0 10px;font-size:13px;color:var(--sub);display:grid;justify-items:center;gap:2px;min-height:58px}
+.tabs button[aria-current=true]{color:var(--red);font-weight:700}
+.tabs svg{width:24px;height:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.h{font-size:30px;font-weight:700;margin:6px 0 12px}
+.small{font-size:14px;color:var(--sub)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;min-height:52px;font-weight:700;font-size:17px;background:var(--red);color:#fff;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn.sm{width:auto;min-height:44px;padding:8px 14px;font-size:14px}
+.btn+.btn{margin-top:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=tel],select,textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+textarea{min-height:88px;resize:vertical}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:.2s;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:25px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:10px 0;border-radius:9px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:700;box-shadow:0 1px 3px #0002}
+.shield{display:grid;place-items:center;margin:8px 0 18px}
+.ring{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 35% 30%,#ff5a5e,var(--red) 55%,var(--redDk));color:#fff;box-shadow:0 0 0 12px color-mix(in srgb,var(--red) 16%,transparent),0 0 0 26px color-mix(in srgb,var(--red) 7%,transparent)}
+.shield.waiting .ring{background:radial-gradient(circle at 35% 30%,#ffc94d,var(--amber) 60%,#b97f00);box-shadow:0 0 0 12px color-mix(in srgb,var(--amber) 16%,transparent)}
+.shield.off .ring{background:radial-gradient(circle at 35% 30%,#9aa0a6,#6b7177);box-shadow:none}
+.ring b{font-family:"Barlow Condensed";font-size:30px;display:block;line-height:1}
+.ring span{font-size:14px;display:block;padding:0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-family:"Barlow Condensed";font-size:26px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:8px 0;align-items:start}
+.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--line)}
+.dot.done{background:var(--ok)}.dot.no{background:var(--red)}
+.hist{padding:0;margin:0}
+.hist li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--line)}
+.tag.r{background:var(--red);color:#fff}.tag.y{background:var(--yel);color:#16181b}
+.note{font-size:14px;border-left:3px solid var(--yel);padding:2px 0 2px 12px;color:var(--sub)}
+.warn{background:color-mix(in srgb,var(--yel) 22%,var(--card));border:1px solid var(--yel);border-radius:14px;padding:12px 14px;font-size:15px;margin-bottom:12px}
+.ic{width:56px;height:56px}
+footer{max-width:560px;margin:0 auto;padding:0 16px 90px;font-size:13px;color:var(--sub)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<nav class="mods" aria-label="Módulos do app">
+  <a href="./">☂ Rota e Chuva</a>
+  <a href="sos.html" aria-current="page">✚ SOS Queda</a>
+</nav>
+<main class="view" id="view" tabindex="-1"></main>
+<footer><a href="ajuda.html">Como usar o app</a> · <a href="privacidade.html#saude">Como guardamos sua ficha médica e seus contatos</a> · <a href="sobre.html">Sobre</a> · <a href="versoes.html">Versões</a></footer>
+<nav class="tabs" id="tabs" aria-label="Seções do SOS Queda"></nav>
+
+<script src="sos.js"></script>
+<script>
+(function(){
+"use strict";
+const Q=window.SOSQ,$=id=>document.getElementById(id),esc=Q.esc;
+const S=()=>Q.S;
+const ic={
+home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>',
+ficha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>',
+cont:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 7v6M14 10h6"/></svg>',
+aj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+logo:'<svg viewBox="40 10 120 120" aria-hidden="true"><rect x="40" y="10" width="120" height="120" rx="30" fill="#e3262b"/><path d="M66 88c0-26 16-44 40-44 20 0 34 14 36 34l2 12H66z" fill="#fff"/><path d="M104 64h34c2 5 3 9 4 14h-38z" fill="#16181b"/><path d="M52 104h26l8-14 10 26 10-20h42" fill="none" stroke="#ffd21f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></svg>'};
+const SENS={baixa:"Baixa",media:"Média",alta:"Alta"};
+let tab=S().onb?(location.hash.slice(1)||"home"):"onb";
+if(!["home","ficha","cont","aj","hist","onb"].includes(tab))tab="home";
+let st=Q.state();
+
+function tabs(cur){
+  const t=[["home","Início",ic.home],["ficha","Ficha",ic.ficha],["cont","Contatos",ic.cont],["aj","Ajustes",ic.aj]];
+  $("tabs").hidden=cur==="onb";
+  $("tabs").innerHTML=t.map(([k,l,i])=>`<button type="button" data-go="${k}" aria-current="${k===cur||(cur==="hist"&&k==="home")}">${i}${l}</button>`).join("");
+}
+const sw=(id,l,d)=>`<div class="row" style="padding:8px 0"><div><b style="font-weight:600">${l}</b>${d?`<div class="small">${d}</div>`:""}</div><input type="checkbox" class="sw" id="${id}" ${S()[id]?"checked":""} aria-label="${l}"></div>`;
+
+function permRows(){
+  const p=Q.perms();
+  const items=Q.native?[
+    ["Localização","para saber a velocidade e mandar onde você está",p.location],
+    ["Telefone","para ligar sozinho para seu 1º contato",p.call],
+    ["SMS","para avisar os contatos mesmo sem internet",p.sms],
+    ["Notificações","para ficar ativo com a tela desligada",p.notif],
+    ["Tela cheia na tela bloqueada","para mostrar o alarme e a ficha médica",p.fsi]]:[
+    ["Sensores de movimento","para perceber a queda (com o app aberto)",null],
+    ["Localização","para saber a velocidade e mandar onde você está",null]];
+  const smsHelp=Q.native&&p.sms===false?`<div class="warn" style="margin-top:8px"><b>SMS bloqueado pelo Android?</b> Em apps instalados fora da Play Store, o Android trava o SMS. Libere assim: Configurações &gt; Apps &gt; Rota &amp; Chuva &gt; ⋮ (canto de cima) &gt; <b>Permitir configurações restritas</b>. Depois, Permissões &gt; SMS &gt; Permitir. Sem SMS, a tela de socorro mostra botões de WhatsApp.</div>`:"";
+  return smsHelp+items.map(([a,b,ok])=>`<div class="step"><div class="dot ${ok===true?"done":ok===false?"no":""}">${ok===true?"✓":ok===false?"!":"•"}</div><div><b style="font-weight:600">${a}</b><div class="small">${b}</div></div></div>`).join("");
+}
+function webNote(){
+  return Q.native?"":`<div class="warn"><b>Versão do navegador:</b> a detecção só funciona com esta página aberta e a tela ligada, e cada ligação ou SMS precisa de um toque seu. O app Android faz tudo sozinho, mesmo com a tela desligada.</div>`;
+}
+
+const V={
+onb:()=>`<div style="text-align:center;padding-top:12px"><div style="width:120px;margin:auto">${ic.logo}</div>
+<h2 class="h" style="font-size:42px">SOS Queda</h2><p>Se você cair de moto e não responder, o app avisa sua família com a sua localização e deixa o SAMU 192 (ou o número que você escolher) a um toque.</p></div>
+${webNote()}
+<div class="card"><b>O app vai pedir acesso a</b>${permRows()}</div>
+<div class="card small">Sua ficha médica e seus contatos ficam <b>só neste celular</b>. Eles não vão para nenhum servidor. <a href="privacidade.html#saude">Saiba mais</a></div>
+<button class="btn" data-act="start">Começar</button>`,
+
+home:()=>{
+  const s=S(),status=st.status||"off";
+  const label=status==="armed"?["PROTEGIDO","Detecção de queda ativa"]:status==="waiting"?["PRONTO","Liga sozinho acima de "+s.speed+" km/h"]:["PAUSADO","Proteção desligada"];
+  const src=(st.sources||[]);
+  const why=src.includes("trip")?"Ligada pela viagem do Rota e Chuva":src.includes("jornada")?"Ligada pela jornada de trabalho":"";
+  const jorn=s.motoboy?`<div class="card"><div class="row"><div><b>Jornada de trabalho</b><div class="small">${s.jornada?"Iniciada às "+new Date(s.jornada.start).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"A proteção liga junto com a jornada"}</div></div><span class="tag r">Motoboy</span></div>
+  <div style="margin-top:12px"><button class="btn ${s.jornada?"alt":"ok"}" data-act="jornada">${s.jornada?"Encerrar jornada":"Iniciar jornada"}</button></div></div>`:"";
+  return `<div class="row"><h2 class="h">Olá${s.med.nome?", "+esc(s.med.nome.split(" ")[0]):", piloto"}</h2><button class="btn alt sm" data-go="hist">Histórico</button></div>
+${webNote()}
+${!s.contacts.length?`<div class="warn">Cadastre pelo menos um contato de emergência. <button class="btn sm" style="display:inline-block;margin-left:6px" data-go="cont">Adicionar</button></div>`:""}
+<div class="shield ${status}" aria-live="polite"><div class="ring"><div><b>${label[0]}</b><span>${label[1]}</span>${why?`<span style="font-size:12px;margin-top:4px">${why}</span>`:""}</div></div></div>
+<div class="card row"><div><b>Proteção automática</b><div class="small">Fica atenta e liga sozinha acima de ${s.speed} km/h</div></div><input type="checkbox" class="sw" id="auto" ${s.auto?"checked":""} aria-label="Proteção automática"></div>
+${jorn}
+<div class="stats"><div><b>${st.speed==null?"–":st.speed}</b><span class="small">km/h agora</span></div><div><b>${s.secs}s</b><span class="small">para cancelar</span></div><div><b>${s.contacts.length}</b><span class="small">contatos</span></div></div>
+<button class="btn alt" data-act="test">Testar o alarme (não envia nada)</button>
+<a class="btn alt" style="margin-top:10px" href="ajuda.html">Como usar o app (passo a passo)</a>
+<p class="small" style="margin-top:12px">A proteção também liga sozinha quando você inicia uma viagem no Rota e Chuva.</p>`},
+
+ficha:()=>{const m=S().med;return `<h2 class="h">Ficha médica</h2><p class="small">Aparece na tela de socorro e na tela bloqueada depois de uma queda, para quem for te socorrer. Fica só neste celular. Preencha só o que quiser.</p>
+<label for="m_nome">Nome</label><input type="text" id="m_nome" data-med="nome" value="${esc(m.nome)}" placeholder="Como quer ser chamado" autocomplete="name">
+<label for="m_sangue">Tipo sanguíneo</label><select id="m_sangue" data-med="sangue">${["","A+","A-","B+","B-","AB+","AB-","O+","O-","Não sei"].map(o=>`<option ${m.sangue===o?"selected":""}>${o}</option>`).join("")}</select>
+${[["alergias","Alergias","Ex.: dipirona, penicilina"],["doencas","Doenças e condições","Ex.: diabetes, epilepsia"],["remedios","Remédios em uso","Nome e dose"],["plano","Plano de saúde","Nome e número da carteirinha"],["obs","Outras informações","Ex.: uso marca-passo"]].map(([k,l,p])=>`<label for="m_${k}">${l}</label><input type="text" id="m_${k}" data-med="${k}" value="${esc(m[k])}" placeholder="${p}">`).join("")}
+<div class="card" style="margin-top:16px" id="medprev">${medPrev()}</div>
+<p class="small">Assim ela aparece para o socorro. Você pode apagar a ficha a qualquer momento: <button class="btn alt sm" data-act="clearmed">Apagar ficha</button></p>`},
+
+cont:()=>`<h2 class="h">Contatos de emergência</h2><p class="small">O 1º da lista recebe a ligação automática. Todos recebem SMS com a localização. Avise essas pessoas de que estão no seu SOS Queda.</p>
+${S().contacts.map((c,i)=>`<div class="card row"><div><b>${i===0?"1º · ":""}${esc(c.n)}</b><div class="small">${esc(c.t)}</div></div><div style="display:flex;gap:6px">${i?`<button class="btn alt" style="width:44px;padding:0;min-height:44px" data-up="${i}" aria-label="Subir ${esc(c.n)}">↑</button>`:""}<button class="btn alt" style="width:44px;padding:0;min-height:44px" data-del="${i}" aria-label="Remover ${esc(c.n)}">✕</button></div></div>`).join("")||'<div class="card small">Nenhum contato ainda. Adicione pelo menos um.</div>'}
+<div class="card"><b>Adicionar contato</b><label for="cn">Nome</label><input type="text" id="cn" placeholder="Ex.: Ana (esposa)"><label for="ct">Telefone com DDD</label><input type="tel" id="ct" placeholder="(11) 98765-4321" inputmode="tel"><p class="small" id="cerr" role="alert"></p><button class="btn" data-act="add">Adicionar</button></div>`,
+
+aj:()=>{const s=S();return `<h2 class="h">Ajustes</h2>
+<div class="card"><label for="secs" style="margin-top:0">Tempo para cancelar: <span id="secsV">${s.secs}</span> s</label><input type="range" id="secs" min="10" max="60" step="5" value="${s.secs}">
+<label>Sensibilidade da detecção</label><div class="seg" id="sens">${Object.keys(SENS).map(o=>`<button type="button" aria-pressed="${s.sens===o}" data-sens="${o}">${SENS[o]}</button>`).join("")}</div>
+<p class="small">Alta percebe quedas leves, mas dispara mais alarmes falsos. Baixa só dispara com impacto forte.</p>
+<label for="speed">Ligar a proteção acima de: <span id="speedV">${s.speed}</span> km/h</label><input type="range" id="speed" min="5" max="60" step="5" value="${s.speed}">
+<p class="small">Evita alarme quando o celular cai da sua mão andando a pé.</p></div>
+<div class="card"><b>Número de emergência</b><p class="small" style="margin:4px 0 10px">Fica discado na tela de socorro depois da queda.</p>
+<div class="seg" style="grid-template-columns:repeat(5,minmax(0,1fr))">${[["192","192","SAMU"],["190","190","Polícia"],["191","191","PRF"],["193","193","Bomb."],["outro","Outro",""]].map(([k,n,l])=>`<button type="button" aria-pressed="${s.emerg===k}" data-emerg="${k}" style="line-height:1.1"><b>${n}</b>${l?`<br><small>${l}</small>`:""}</button>`).join("")}</div>
+${s.emerg==="outro"?`<label for="emergNum">Número</label><input type="tel" id="emergNum" inputmode="tel" value="${esc(s.emergNum)}" placeholder="Ex.: (11) 3333-4444"><label for="emergName">Nome</label><input type="text" id="emergName" value="${esc(s.emergName)}" placeholder="Ex.: Central da empresa">`:""}
+<p class="small" id="emergInfo">${emergInfo()}</p></div>
+<div class="card">${sw("callFam","Ligar para o 1º contato","Ligação automática no fim da contagem (app Android)")}${sw("sms","Enviar SMS com localização","Para todos os contatos")}${sw("sirene","Sirene depois da queda","Ajuda quem passa a te encontrar")}${sw("lanterna","Lanterna piscando","Útil à noite (no navegador, a tela pisca)")}${sw("lockMed","Ficha médica na tela bloqueada","Só aparece depois de uma queda")}${sw("voz","Aviso falado","Fala “queda detectada” no capacete")}${sw("motoboy","Modo motoboy","A proteção liga junto com a jornada de trabalho")}</div>
+<div class="card"><label for="msg" style="margin-top:0">Mensagem do SMS de socorro</label><textarea id="msg">${esc(s.msg)}</textarea><p class="small">{link} vira o link do mapa com a sua localização.</p>
+<label for="fmsg">Mensagem de alarme falso</label><textarea id="fmsg" style="min-height:64px">${esc(s.falseMsg)}</textarea></div>
+<div class="card"><b>Aparência</b><p class="small" style="margin:4px 0 10px">Fundo escuro, claro ou alto contraste (letras brancas e amarelas sobre preto, para quem enxerga pouco ou pilota no sol forte). Vale para o app todo.</p><div data-themesel></div></div>
+<div class="card"><b>Tela inicial do app</b><p class="small" style="margin:4px 0 10px">Qual módulo aparece quando você abre o app.</p><div class="seg" id="homeSel" style="grid-template-columns:1fr 1fr">${[["rota","☂ Rota e Chuva"],["sos","✚ SOS Queda"]].map(([k,l])=>`<button type="button" aria-pressed="${homePref()===k}" data-home="${k}">${l}</button>`).join("")}</div></div>
+${Q.native?`<div class="card"><b>Permissões do celular</b>${permRows()}<button class="btn alt" data-act="perms">Revisar permissões</button></div>`:""}
+<button class="btn alt" data-act="wipe">Apagar todos os dados do SOS Queda</button>`},
+
+hist:()=>`<div class="row"><h2 class="h">Histórico</h2><button class="btn alt sm" data-go="home">Voltar</button></div>
+${S().hist.length?`<ul class="hist">${S().hist.map(h=>`<li><div class="row"><b>${esc(h.d)}</b><span class="tag ${h.t==="Socorro"?"r":h.t==="Alarme falso"?"y":""}">${esc(h.t)}</span></div><div class="small">${esc(h.x)}</div></li>`).join("")}</ul>
+<button class="btn alt" style="margin-top:14px" data-act="clearhist">Apagar histórico</button>`:'<div class="card small">Nenhum alerta até agora.</div>'}`
+};
+
+function emergInfo(){const e=Q.emerg();return e.auto?"Este número não é de emergência: o app Android liga para ele sozinho, depois da ligação para o 1º contato.":"Números de emergência (190, 191, 192, 193) ficam discados esperando um toque: o Android não deixa nenhum app ligar sozinho para eles."}
+function homePref(){try{return localStorage.getItem("rc_home")==="sos"?"sos":"rota"}catch(e){return "rota"}}
+function medPrev(){return Q.medCard().replace('class="med"','class="med" style="background:#fff;color:#16181b;border-radius:14px;padding:12px;border-top:8px solid var(--red)"')||'<p class="small">A ficha está desligada nos ajustes.</p>'}
+function go(k){tab=k;$("view").innerHTML=V[k]();window.RCTheme&&RCTheme.mountAll();tabs(k);scrollTo(0,0);if(k!=="onb")history.replaceState(null,"","#"+k)}
+function refresh(){if(tab==="home"||tab==="onb"||tab==="aj"){const y=scrollY;$("view").innerHTML=V[tab]();window.RCTheme&&RCTheme.mountAll();scrollTo(0,y)}}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.closest("#sosq-ov"))return;
+  const s=S();
+  if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.sens){s.sens=b.dataset.sens;Q.save();return go("aj")}
+  if(b.dataset.emerg){s.emerg=b.dataset.emerg;Q.save();return go("aj")}
+  if(b.dataset.home){try{localStorage.setItem("rc_home",b.dataset.home);localStorage.setItem("rc_tour_done","1")}catch(e){}return go("aj")}
+  if(b.dataset.del){const c=s.contacts[+b.dataset.del];if(confirmIt("Remover "+c.n+" dos contatos?")){s.contacts.splice(+b.dataset.del,1);Q.save();go("cont")}return}
+  if(b.dataset.up){const i=+b.dataset.up;[s.contacts[i-1],s.contacts[i]]=[s.contacts[i],s.contacts[i-1]];Q.save();return go("cont")}
+  const a=b.dataset.act;
+  if(a==="start"){s.onb=true;Q.save();if(Q.native){if(!s.auto)Q.askPerms()}else askMotion();Q.boot();go(s.contacts.length?"home":"cont")}
+  else if(a==="test"){Q.test()}
+  else if(a==="jornada"){if(s.jornada){s.jornada=null;Q.protect("jornada",false)}else{s.jornada={start:Date.now()};askMotion();Q.protect("jornada",true)}Q.save();go("home")}
+  else if(a==="add"){const n=$("cn").value.trim(),t=$("ct").value.trim(),d=Q.dialable(t).replace(/\D/g,"");
+    if(!n||!t){$("cerr").textContent="Preencha o nome e o telefone.";return}
+    if(d.length<10){$("cerr").textContent="Confira o telefone: use o DDD, por exemplo (11) 98765-4321.";return}
+    if(d.length<=3){$("cerr").textContent="Use um contato pessoal. O número de emergência você escolhe em Ajustes.";return}
+    s.contacts.push({n,t});Q.save();go("cont")}
+  else if(a==="perms"){Q.askPerms()}
+  else if(a==="clearmed"){if(confirmIt("Apagar toda a ficha médica deste celular?")){Object.keys(s.med).forEach(k=>s.med[k]="");Q.save();go("ficha")}}
+  else if(a==="clearhist"){if(confirmIt("Apagar o histórico de alertas?")){s.hist=[];Q.save();go("hist")}}
+  else if(a==="wipe"){if(confirmIt("Apagar ficha médica, contatos, ajustes e histórico do SOS Queda deste celular?")){Q.protect("auto",false);Q.protect("jornada",false);Q.wipe();go("onb")}}
+});
+/* Confirmação simples dentro da página (o app Android não mostra confirm() do navegador) */
+function confirmIt(msg){if(Q.native)return true;try{return window.confirm(msg)}catch(e){return true}}
+function askMotion(){try{if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==="function")DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}Q.engine.unlockAudio()}
+document.addEventListener("input",e=>{
+  const t=e.target,s=S();
+  if(t.dataset.med){s.med[t.dataset.med]=t.value;Q.save();if($("medprev"))$("medprev").innerHTML=medPrev()}
+  else if(t.id==="secs"||t.id==="speed"){s[t.id]=+t.value;$(t.id+"V").textContent=t.value;Q.save()}
+  else if(t.id==="msg"){s.msg=t.value;Q.save()}
+  else if(t.id==="fmsg"){s.falseMsg=t.value;Q.save()}
+  else if(t.id==="emergNum"||t.id==="emergName"){s[t.id]=t.value;Q.save();if($("emergInfo"))$("emergInfo").textContent=emergInfo()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target,s=S();
+  if(t.classList.contains("sw")){s[t.id]=t.checked;
+    if(t.id==="auto"){Q.protect("auto",t.checked);if(t.checked)askMotion()}
+    if(t.id==="motoboy"&&!t.checked&&s.jornada){s.jornada=null;Q.protect("jornada",false)}
+    Q.save();if(t.id==="auto")go("home")}
+  if(t.dataset.med&&$("medprev"))$("medprev").innerHTML=medPrev();
+});
+Q.on((ev,d)=>{
+  if(ev==="state"){st=Object.assign({},st,d);if(tab==="home")refresh()}
+  else if(ev==="perms"){if(tab==="onb"||tab==="aj")refresh()}
+  else if(ev==="config"&&tab==="hist")go("hist");
+});
+go(tab);
+})();
+</script>
+</body>
+</html>
