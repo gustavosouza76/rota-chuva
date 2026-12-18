@@ -242,7 +242,7 @@ public class SosService extends Service implements SensorEventListener, Location
     @SuppressWarnings("deprecation")
     Notification.Builder builder(String ch) {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, ch) : new Notification.Builder(this);
-        b.setSmallIcon(R.mipmap.ic_launcher).setShowWhen(false);
+        b.setSmallIcon(R.drawable.ic_stat).setColor(0xFFF2A900).setShowWhen(false);
         return b;
     }
 
@@ -288,7 +288,12 @@ public class SosService extends Service implements SensorEventListener, Location
             } else startForeground(N_MAIN, n);
             foreground = true;
         } catch (Exception e) {
-            try { startForeground(N_MAIN, n); foreground = true; } catch (Exception e2) { }
+            // Android 14+: sem poder usar localização agora (ex.: reinício em segundo plano), usa o tipo "uso especial"
+            try {
+                if (Build.VERSION.SDK_INT >= 34) startForeground(N_MAIN, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                else startForeground(N_MAIN, n);
+                foreground = true;
+            } catch (Exception e2) { }
         }
     }
 
@@ -854,6 +859,7 @@ public class SosService extends Service implements SensorEventListener, Location
             }
             ttk = new double[tk.length()][];
             for (int i = 0; i < tk.length(); i++) ttk[i] = new double[]{tk.getJSONArray(i).getDouble(0), tk.getJSONArray(i).getDouble(1)};
+            if (tc.length < 2 || ttk.length < 1) throw new Exception("rota vazia");
             tD = t.getDouble("D");
             tMin = t.optInt("min", 50);
             tAhead = t.optDouble("ahead", 40);
@@ -927,6 +933,7 @@ public class SosService extends Service implements SensorEventListener, Location
 
     /** Chance de chuva (%) do trecho no horário ts (segundos), ou -1 fora da previsão. */
     int probAt(int seg, double ts) {
+        if (htime == null || seg < 0 || seg >= htime.length) return -1;
         long[] t = htime[seg];
         int[] p = hp[seg];
         if (t.length < 2 || ts > t[t.length - 1] || ts < t[0] - 3600) return -1;
@@ -939,6 +946,7 @@ public class SosService extends Service implements SensorEventListener, Location
     }
 
     void tripTick(Location l, long now) {
+        if (tc == null || tc.length == 0 || ttk == null || ttk.length == 0) return;
         double lat = l.getLatitude(), lon = l.getLongitude();
         int n = tc.length, best = -1;
         double bd = 1e12;
@@ -975,6 +983,7 @@ public class SosService extends Service implements SensorEventListener, Location
             }
         }
         JSONObject txt = trip.optJSONObject("txt");
+        if (txt == null) txt = new JSONObject();
         if (seg >= 0) {
             boolean near = ahead <= tNear;
             double startKm = km + ahead;

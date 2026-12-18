@@ -6,7 +6,9 @@ import android.content.ActivityNotFoundException;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Insets;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +20,8 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
@@ -32,6 +36,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -59,7 +64,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     static final String START_URL = "https://gustavosouza76.github.io/rota-chuva/";
     static final String SITE_HOST = "gustavosouza76.github.io";
-    static final String UA_SUFFIX = " RotaChuvaApp/4.0";
+    static final String UA_SUFFIX = " RotaChuvaApp/4.1";
 
     /* 3.1-teste: o site vai embutido no APK (pasta assets/site, copiada pelo build.sh), para testar
        a versão nova antes de publicar. Com false, o app volta a carregar o site ao vivo. */
@@ -79,7 +84,7 @@ public class MainActivity extends Activity implements SosService.Listener {
 
     WebView web;
     String bridgeJs = "";
-    volatile String userAgent = "RotaChuvaApp/4.0";
+    volatile String userAgent = "RotaChuvaApp/4.1";
     String pendingProtect;
     boolean pendingProtectOn;
     boolean lockShown;
@@ -105,8 +110,24 @@ public class MainActivity extends Activity implements SosService.Listener {
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#1d2126"));
-        setContentView(web);
-        WebView.setWebContentsDebuggingEnabled(true);
+        // Android 15+ desenha o app por baixo das barras do sistema: a moldura afasta o site da barra de
+        // status, da barra de navegação, do recorte da câmera e do teclado.
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.parseColor("#1d2126"));
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        if (Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                    Insets bars = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    Insets ime = in.getInsets(WindowInsets.Type.ime());
+                    v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                    return WindowInsets.CONSUMED;
+                }
+            });
+        }
+        // Depuração do WebView só em compilação de teste (nunca na versão da loja).
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -225,7 +246,7 @@ public class MainActivity extends Activity implements SosService.Listener {
     }
 
     class Client extends WebViewClient {
-        // API 24+ (sem @Override: compilamos contra a API 23)
+        // API 24+ (sem @Override: o app ainda roda no Android 6)
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return handleUrl(r.getUrl()); }
 
         @SuppressWarnings("deprecation")

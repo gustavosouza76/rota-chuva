@@ -1,4 +1,4 @@
-# Rota & Chuva + SOS Queda — app Android (versão de teste 3.0)
+# Rota & Chuva + SOS Queda — app Android (4.1, Google Play)
 
 App Android simples que abre o site publicado (https://gustavosouza76.github.io/rota-chuva/)
 dentro de um WebView e liga os recursos do celular:
@@ -60,3 +60,19 @@ repositório (está no `.gitignore`).
   emergency alerts") e de serviço em primeiro plano. Fica para depois dos testes.
 - Não testado em celular real nem em emulador até 2026-12-12: só compilado e com a parte web testada
   no navegador.
+
+## Versão da Play Store (AAB)
+
+`build-aab.sh` gera o App Bundle (`.aab`) para a Play Store, assinado com a **chave de upload**
+(nunca a de teste), e um APK universal com a mesma chave para testar no celular:
+
+    sudo apt install aapt dalvik-exchange openjdk-17-jdk   # o pacote aapt traz o aapt2
+    # bundletool: https://github.com/google/bundletool/releases (bundletool-all-*.jar)
+    BUNDLETOOL=bundletool-all.jar KEYSTORE=rota-chuva-upload.p12 KS_PASS=... KS_ALIAS=upload ./build-aab.sh
+
+- `targetSdkVersion` 36 (exigência da Play para apps novos desde 31/08/2026). Os recursos são ligados contra
+  a API 34 (o aapt2 do Ubuntu não lê a tabela da API 36); o Java é compilado contra a API 36.
+- Android 15+: o app desenha por baixo das barras; `MainActivity` aplica as margens das barras e do teclado.
+- Android 16: `enableOnBackInvokedCallback="false"` mantém o botão Voltar navegando no WebView.
+- A cada envio para a loja, suba `versionCode` (e `versionName`) no `AndroidManifest.xml`.
+- A chave de upload e a senha **nunca** vão para o repositório.
