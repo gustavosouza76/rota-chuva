@@ -1099,9 +1099,11 @@ let radarLayer=null;
 
 /* ---------- Cores de risco ---------- */
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function riskVar(p){return p<20?"--r0":p<50?"--r1":p<75?"--r2":"--r3"}
+/* Chuva relevante: só conta quando a previsão traz pelo menos RAIN_MM mm/h. Alerta a partir de RAIN_P %. */
+const RAIN_MM=1,RAIN_P=60;
+function riskVar(p){return p<20?"--r0":p<RAIN_P?"--r1":p<80?"--r2":"--r3"}
 function riskColor(p){return css(riskVar(p))}
-function riskWord(p){return p<20?"Baixa":p<50?"Moderada":p<75?"Alta":"Muito alta"}
+function riskWord(p){return p<20?"Baixa":p<RAIN_P?"Moderada":p<80?"Alta":"Muito alta"}
 
 /* ---------- Geocodificação (Photon, fallback Nominatim) ---------- */
 const picked={orig:null,dest:null};
@@ -1245,7 +1247,8 @@ function sampleAt(h,ts){
   const f=Math.min(1,Math.max(0,(ts-t[i])/(t[i+1]-t[i])));
   const L=(k)=>{const a=h[k][i],b=h[k][i+1];if(a==null)return b;if(b==null)return a;return a+(b-a)*f};
   const near=f<0.5?i:i+1;
-  return {p:Math.round(L("precipitation_probability")??0),mm:L("precipitation")??0,temp:L("temperature_2m"),gust:L("wind_gusts_10m"),code:h.weather_code[near]};
+  const pr=Math.round(L("precipitation_probability")??0),mm=L("precipitation")??0;
+  return {p:mm>=RAIN_MM?pr:0,pr,mm,temp:L("temperature_2m"),gust:L("wind_gusts_10m"),code:h.weather_code[near]};
 }
 function outOfRange(h,ts){return ts>h.time[h.time.length-1]||ts<h.time[0]-3600}
 
@@ -1357,7 +1360,7 @@ function logSearch(L){
     window.RCCloud.log("busca",{origem:$("orig").value.slice(0,160),destino:$("dest").value.slice(0,160),
       origem_lat:r3(L.a.lat),origem_lon:r3(L.a.lon),destino_lat:r3(L.b.lat),destino_lon:r3(L.b.lon),
       saida:new Date(L.dep).toISOString(),km:Math.round(L.rt.distance/1000),minutos:Math.round(L.rt.duration/60),
-      chuva_max:max.p,trechos_chuva:ev.filter(e=>e.p>=50).length,trechos:ev.length,
+      chuva_max:max.p,trechos_chuva:ev.filter(e=>e.p>=RAIN_P).length,trechos:ev.length,
       melhor_saida:L.bestInfo&&L.bestInfo.best&&!L.bestInfo.same?new Date(L.bestInfo.best.t).toISOString():""});
   }catch(e){}
 }
@@ -1387,19 +1390,19 @@ function render(L){
   $("res-title").textContent="Saindo às "+hm(L.dep)+dayLabel(L.dep);
 
   const max=ev.reduce((m,e)=>e.p>m.p?e:m,ev[0]);
-  const wet=ev.filter(e=>e.p>=50);
+  const wet=ev.filter(e=>e.p>=RAIN_P);
   const gustMax=Math.max(...ev.map(e=>e.gust||0));
   const v=$("verdict");v.innerHTML="";
   const pill=document.createElement("span");pill.className="pill";pill.style.background=riskColor(max.p);pill.textContent=riskWord(max.p);
   const p=document.createElement("p");
-  if(max.p<20) p.textContent="Pouca chance de chuva em toda a rota (máximo de "+max.p+"%).";
-  else p.textContent="Maior chance de chuva: "+max.p+"% por volta das "+hm(new Date(max.ts*1000))+", perto do km "+Math.round(max.seg.kmA)+"."+(wet.length?" "+wet.length+" de "+ev.length+" trechos com 50% ou mais.":"");
+  if(max.p<20) p.textContent="Sem chuva relevante prevista na rota (1 mm/h ou mais).";
+  else p.textContent="Maior chance de chuva: "+max.p+"% por volta das "+hm(new Date(max.ts*1000))+", perto do km "+Math.round(max.seg.kmA)+"."+(wet.length?" "+wet.length+" de "+ev.length+" trechos com "+RAIN_P+"% ou mais.":"");
   if(gustMax>=50) p.textContent+=" Atenção a rajadas de até "+Math.round(gustMax)+" km/h.";
   if(ev.some(e=>e.oor)) p.textContent+=" Parte da viagem passa do limite da previsão.";
   v.append(pill,p);
 
   const strip=$("strip");strip.innerHTML="";
-  ev.forEach(e=>{const s=document.createElement("span");s.style.background=riskColor(e.p);s.title="km "+Math.round(e.seg.kmA)+": "+e.p+"%";strip.appendChild(s)});
+  ev.forEach(e=>{const s=document.createElement("span");s.style.background=riskColor(e.p);s.title="km "+Math.round(e.seg.kmA)+": "+e.pr+"%"+(e.mm<RAIN_MM?" (menos de 1 mm/h)":"");strip.appendChild(s)});
   $("strip-a").textContent="Saída "+hm(L.dep);$("strip-b").textContent="Chegada "+hm(arr);
 
   renderBest(L,max.p);
@@ -1414,7 +1417,7 @@ function render(L){
       '<span class="bar" style="background:'+riskColor(e.p)+'"></span>',
       Math.round(e.seg.kmA)+"–"+Math.round(e.seg.kmB),
       hm(new Date(e.ts*1000)),
-      "<b>"+e.p+"%</b>",
+      "<b>"+e.pr+"%</b>",
       e.mm<0.05?"0":e.mm.toFixed(1).replace(".",","),
       e.temp==null?"–":Math.round(e.temp)+"°",
       e.gust==null?"–":Math.round(e.gust)+" km/h"];
@@ -1425,7 +1428,7 @@ function render(L){
 }
 const WMO={0:"Céu limpo",1:"Poucas nuvens",2:"Parcialmente nublado",3:"Nublado",45:"Neblina",48:"Neblina com geada",51:"Garoa fraca",53:"Garoa",55:"Garoa forte",56:"Garoa congelante",57:"Garoa congelante",61:"Chuva fraca",63:"Chuva",65:"Chuva forte",66:"Chuva congelante",67:"Chuva congelante",71:"Neve fraca",73:"Neve",75:"Neve forte",77:"Granizo fino",80:"Pancadas fracas",81:"Pancadas de chuva",82:"Pancadas fortes",85:"Neve",86:"Neve",95:"Trovoada",96:"Trovoada com granizo",99:"Trovoada com granizo"};
 function popup(e,i){
-  return "<b>Trecho "+(i+1)+" · km "+Math.round(e.seg.kmA)+"–"+Math.round(e.seg.kmB)+"</b><br>Passa às "+hm(new Date(e.ts*1000))+"<br>Chance de chuva: <b style='font-size:inherit'>"+e.p+"%</b> ("+riskWord(e.p).toLowerCase()+")<br>"+(WMO[e.code]||"")+(e.mm>=0.05?" · "+e.mm.toFixed(1).replace(".",",")+" mm/h":"")+(e.temp!=null?"<br>"+Math.round(e.temp)+"°C":"")+(e.gust!=null?" · rajadas "+Math.round(e.gust)+" km/h":"");
+  return "<b>Trecho "+(i+1)+" · km "+Math.round(e.seg.kmA)+"–"+Math.round(e.seg.kmB)+"</b><br>Passa às "+hm(new Date(e.ts*1000))+"<br>Chance de chuva: <b style='font-size:inherit'>"+e.pr+"%</b> ("+(e.mm<RAIN_MM?"menos de 1 mm/h, sem alerta":riskWord(e.p).toLowerCase())+")<br>"+(WMO[e.code]||"")+(e.mm>=0.05?" · "+e.mm.toFixed(1).replace(".",",")+" mm/h":"")+(e.temp!=null?"<br>"+Math.round(e.temp)+"°C":"")+(e.gust!=null?" · rajadas "+Math.round(e.gust)+" km/h":"");
 }
 
 /* ---------- Melhor horário para sair ----------
@@ -1494,7 +1497,7 @@ const PHR={
   pt:{h:n=>n+(n===1?" hora":" horas"),m:n=>n+" minutos",and:" e ",
     route:(a,b,km,d)=>"Rota de "+a+" até "+b+": "+km+" quilômetros, cerca de "+d+".",
     dep:(t,day,arr)=>"Saindo "+day+"às "+t+", chegada às "+arr+".",
-    low:p=>"Pouca chance de chuva no caminho, no máximo "+p+" por cento.",
+    low:p=>"Sem chuva relevante prevista no caminho.",
     rain:(p,t,km)=>"Maior chance de chuva: "+p+" por cento, por volta das "+t+", perto do quilômetro "+km+".",
     gust:g=>"Atenção a rajadas de vento de até "+g+" quilômetros por hora.",
     same:"Esse já é o melhor horário para sair nas próximas horas.",
@@ -1506,7 +1509,7 @@ const PHR={
   en:{h:n=>n+(n===1?" hour":" hours"),m:n=>n+" minutes",and:" and ",
     route:(a,b,km,d)=>"Route from "+a+" to "+b+": "+km+" kilometers, about "+d+".",
     dep:(t,day,arr)=>"Leaving "+day+"at "+t+", arriving at "+arr+".",
-    low:p=>"Low chance of rain along the way, at most "+p+" percent.",
+    low:p=>"No significant rain expected along the way.",
     rain:(p,t,km)=>"Highest chance of rain: "+p+" percent, around "+t+", near kilometer "+km+".",
     gust:g=>"Watch out for wind gusts up to "+g+" kilometers per hour.",
     same:"This is already the best time to leave in the next hours.",
@@ -1518,7 +1521,7 @@ const PHR={
   es:{h:n=>n+(n===1?" hora":" horas"),m:n=>n+" minutos",and:" y ",
     route:(a,b,km,d)=>"Ruta de "+a+" a "+b+": "+km+" kilómetros, unas "+d+".",
     dep:(t,day,arr)=>"Saliendo "+day+"a las "+t+", llegada a las "+arr+".",
-    low:p=>"Poca probabilidad de lluvia en el camino, como máximo "+p+" por ciento.",
+    low:p=>"Sin lluvia significativa prevista en el camino.",
     rain:(p,t,km)=>"Mayor probabilidad de lluvia: "+p+" por ciento, hacia las "+t+", cerca del kilómetro "+km+".",
     gust:g=>"Atención a ráfagas de viento de hasta "+g+" kilómetros por hora.",
     same:"Este ya es el mejor horario para salir en las próximas horas.",
@@ -1678,7 +1681,7 @@ if(prefs.radar!==false&&navigator.onLine)toggleRadar(true);
    e confere a previsão nesse horário. Avisa uma vez quando aparece chuva nos próximos 40 km
    e de novo quando ela está a 4 km. No app Android, o serviço nativo faz isso com a tela desligada
    (ou com o Waze na frente) e a página só mostra os avisos. */
-const TRIP_MIN=50,TRIP_AHEAD=40,TRIP_NEAR=4,TRIP_REFRESH=15*60e3;
+const TRIP_MIN=RAIN_P,TRIP_AHEAD=40,TRIP_NEAR=4,TRIP_REFRESH=15*60e3;
 const NT=(window.RCNative&&typeof window.RCNative.tripStart==="function")?window.RCNative:null;
 let trip=null;
 const fmtH=d=>d.getHours()+"h"+pad(d.getMinutes());
@@ -1766,7 +1769,7 @@ async function refreshForecast(){
   const R=trip;if(!T||!navigator.onLine)return;
   try{const hs=await forecast(R.L.g.segs.map(s=>s.mid));if(trip!==R)return;R.L.hs=hs;if(R.native)NT.tripUpdate(JSON.stringify(tripHs(R.L)))}catch(e){}
 }
-function tripHs(L){return L.hs.map(h=>({time:h.time,p:h.precipitation_probability}))}
+function tripHs(L){return L.hs.map(h=>({time:h.time,p:h.precipitation_probability.map((v,i)=>((h.precipitation&&h.precipitation[i])||0)>=RAIN_MM?v:0)}))}
 function tripPayload(L,M){
   /* rota simplificada (até ~2000 pontos) para o serviço nativo */
   const step=Math.max(1,Math.ceil(M.c.length/2000)),c=[],cum=[];

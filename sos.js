@@ -105,36 +105,39 @@ function WebEngine(){
   function onPos(p){
     const c=p.coords,now=p.timestamp||Date.now();
     let v=(c.speed!=null&&!isNaN(c.speed))?c.speed*3.6:null;
-    if(v==null&&st.pos){const dt=(now-st.pos.t)/1000;if(dt>0.5&&dt<30){const R=6371000,r=Math.PI/180,dLa=(c.latitude-st.pos.lat)*r,dLo=(c.longitude-st.pos.lon)*r;
+    /* só leitura precisa conta: localização pela rede pula dentro de casa e inventa velocidade */
+    const good=c.accuracy!=null&&c.accuracy<=30;
+    if(v==null&&good&&st.pos&&st.pos.acc!=null&&st.pos.acc<=30){const dt=(now-st.pos.t)/1000;if(dt>0.5&&dt<30){const R=6371000,r=Math.PI/180,dLa=(c.latitude-st.pos.lat)*r,dLo=(c.longitude-st.pos.lon)*r;
       const x=Math.sin(dLa/2)**2+Math.cos(st.pos.lat*r)*Math.cos(c.latitude*r)*Math.sin(dLo/2)**2;v=2*R*Math.asin(Math.sqrt(x))/dt*3.6}}
     st.pos={lat:c.latitude,lon:c.longitude,t:now,acc:c.accuracy};st.speed=v==null?null:Math.round(v);
-    if(v!=null&&v>=S.speed)st.lastFast=now;
+    if(good&&v!=null&&v>=S.speed){st.lastFast=now;st.fast2=st.fast1||0;st.fast1=now}
     setStatus();
   }
   function startGps(){if(st.watch!=null||!navigator.geolocation)return;
     st.watch=navigator.geolocation.watchPosition(onPos,()=>{},{enableHighAccuracy:true,maximumAge:3000,timeout:20000})}
   function stopGps(){if(st.watch!=null){navigator.geolocation.clearWatch(st.watch);st.watch=null}}
 
-  /* Detecção: impacto forte -> nos 15 s seguintes, 3 s sem movimento e sem velocidade -> alarme. */
+  /* Queda = andando antes (2 leituras precisas acima da velocidade mínima nos 6 s antes do impacto)
+     + impacto forte + 10 s parado e sem velocidade logo depois. Celular batido na mesa não dispara. */
   function onMotion(e){
     const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
     st.motion=true;
     const m=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z),now=Date.now();
     if(st.alarm||st.sent)return;
-    const armed=Date.now()-st.lastFast<60e3;
+    const movingBefore=now-(st.fast2||0)<6000;
     if(!st.cand){
-      if(armed&&m>=IMPACT_G[S.sens]*9.81){st.cand={t0:now};st.buf=[]}
+      if(movingBefore&&m>=IMPACT_G[S.sens]*9.81){st.cand={t0:now};st.buf=[]}
       return;
     }
     if(now-st.cand.t0<1500)return;
     st.buf.push([now,m]);
-    while(st.buf.length&&now-st.buf[0][0]>3000)st.buf.shift();
-    if(st.buf.length>10&&now-st.buf[0][0]>=2800){
+    while(st.buf.length&&now-st.buf[0][0]>10000)st.buf.shift();
+    if(st.buf.length>30&&now-st.buf[0][0]>=9800){
       let mn=1e9,mx=-1e9;st.buf.forEach(b=>{mn=Math.min(mn,b[1]);mx=Math.max(mx,b[1])});
       const moving=st.pos&&Date.now()-st.pos.t<5000&&st.speed!=null&&st.speed>=10;
       if(mx-mn<STILL_TOL[S.sens]*2&&!moving){st.cand=null;startAlarm(false,"Queda detectada pelos sensores");return}
     }
-    if(now-st.cand.t0>15000)st.cand=null;
+    if(now-st.cand.t0>30000)st.cand=null;
   }
   function startMotion(){if(st.motionOn)return;st.motionOn=true;addEventListener("devicemotion",onMotion)}
   function stopMotion(){st.motionOn=false;removeEventListener("devicemotion",onMotion)}
