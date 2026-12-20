@@ -96,6 +96,8 @@ public class SosService extends Service implements SensorEventListener, Location
     volatile Location loc;
     volatile int speed = -1;
     volatile long lastFast, lastFix;
+    /** As duas últimas leituras de GPS confiável acima da velocidade mínima (para exigir movimento antes do impacto). */
+    volatile long fast1, fast2;
     volatile String status = "off";
 
     // detecção
@@ -454,15 +456,17 @@ public class SosService extends Service implements SensorEventListener, Location
         Location prev = loc;
         if (!gps && prev != null && LocationManager.GPS_PROVIDER.equals(prev.getProvider()) && now - lastFix < 10000) return;
         float v = -1;
+        // Só o GPS com boa precisão conta como velocidade: a localização pela rede pula dentro de casa e inventa velocidade.
+        boolean good = gps && l.hasAccuracy() && l.getAccuracy() <= 30;
         if (l.hasSpeed()) v = l.getSpeed() * 3.6f;
-        else if (prev != null) {
+        else if (prev != null && gps && LocationManager.GPS_PROVIDER.equals(prev.getProvider())) {
             float dt = (l.getTime() - prev.getTime()) / 1000f;
             if (dt > 0.5f && dt < 30) v = prev.distanceTo(l) / dt * 3.6f;
         }
         loc = l;
         lastFix = now;
         speed = v < 0 ? -1 : Math.round(v);
-        if (v >= cfg.optInt("speed", 20)) lastFast = now;
+        if (good && v >= cfg.optInt("speed", 20)) { lastFast = now; fast2 = fast1; fast1 = now; }
         String before = status;
         refreshStatusQuiet();
         if (!before.equals(status)) notifyMain();
@@ -482,7 +486,8 @@ public class SosService extends Service implements SensorEventListener, Location
     static float impactG(String sens) { return "baixa".equals(sens) ? 5f : "alta".equals(sens) ? 2.6f : 3.6f; }
     static float stillTol(String sens) { return "baixa".equals(sens) ? 1.2f : "alta".equals(sens) ? 2.0f : 1.6f; }
 
-    /** Impacto forte -> nos 15 s seguintes, 3 s sem movimento e sem velocidade -> alarme. */
+    /** Queda = andando antes (2 leituras de GPS acima da velocidade mínima nos 6 s antes do impacto)
+     *  + impacto forte + 10 s parado e sem velocidade logo depois. Celular batido na mesa não dispara. */
     @Override
     public void onSensorChanged(SensorEvent e) {
         if (alarm || sent) return;
@@ -490,15 +495,15 @@ public class SosService extends Service implements SensorEventListener, Location
         float m = (float) Math.sqrt(x * x + y * y + z * z);
         long now = System.currentTimeMillis();
         String sens = cfg.optString("sens", "media");
-        boolean armed = now - lastFast < 60000;
+        boolean movingBefore = now - fast2 < 6000;
         if (candT0 == 0) {
-            if (armed && m >= impactG(sens) * 9.81f) { candT0 = now; buf.clear(); }
+            if (movingBefore && m >= impactG(sens) * 9.81f) { candT0 = now; buf.clear(); }
             return;
         }
         if (now - candT0 < 1500) return;
         buf.add(new float[]{now - candT0, m});
-        while (!buf.isEmpty() && (now - candT0) - buf.get(0)[0] > 3000) buf.remove(0);
-        if (buf.size() > 20 && (now - candT0) - buf.get(0)[0] >= 2800) {
+        while (!buf.isEmpty() && (now - candT0) - buf.get(0)[0] > 10000) buf.remove(0);
+        if (buf.size() > 60 && (now - candT0) - buf.get(0)[0] >= 9800) {
             float mn = 1e9f, mx = -1e9f;
             for (float[] b : buf) { mn = Math.min(mn, b[1]); mx = Math.max(mx, b[1]); }
             boolean moving = now - lastFix < 5000 && speed >= 10;
@@ -508,7 +513,7 @@ public class SosService extends Service implements SensorEventListener, Location
                 return;
             }
         }
-        if (now - candT0 > 15000) candT0 = 0;
+        if (now - candT0 > 30000) candT0 = 0;
     }
 
     // ------------------------------------------------------------ alarme
