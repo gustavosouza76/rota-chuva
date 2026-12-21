@@ -43,7 +43,7 @@ aapt2 link --proto-format -o "$W/base.apk" -I "$RES_JAR" --manifest AndroidManif
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$W/obj" \
   $(find src "$W/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
 [ -n "$(find "$W/obj" -name MainActivity.class)" ] || { echo "javac falhou"; exit 1; }
-dalvik-exchange --dex --min-sdk-version=23 --output="$W/dex/classes.dex" "$W/obj"
+dalvik-exchange --dex --min-sdk-version=24 --output="$W/dex/classes.dex" "$W/obj"
 
 # Módulo base: manifest/, dex/, res/, assets/, resources.pb
 ( cd "$W/module" && unzip -q ../base.apk && mkdir manifest dex && mv AndroidManifest.xml manifest/ && cp ../dex/classes.dex dex/ \

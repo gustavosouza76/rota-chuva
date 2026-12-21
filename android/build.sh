@@ -30,7 +30,7 @@ aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -A "$OUT/assets" 
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/obj" \
   $(find src "$OUT/gen" -name '*.java') 2>&1 | grep -v 'warning: \[options\]' || true
 [ -n "$(find "$OUT/obj" -name MainActivity.class)" ] || { echo "javac falhou"; exit 1; }
-dalvik-exchange --dex --min-sdk-version=23 --output="$OUT/dex/classes.dex" "$OUT/obj"
+dalvik-exchange --dex --min-sdk-version=24 --output="$OUT/dex/classes.dex" "$OUT/obj"
 ( cd "$OUT/dex" && aapt add -k ../unsigned.apk classes.dex >/dev/null )
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 
@@ -41,7 +41,7 @@ if [ ! -f "$KEYSTORE" ]; then
     -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Rota e Chuva (teste), O=Rota e Chuva, C=BR" >/dev/null
 fi
 apksigner sign --ks "$KEYSTORE" --ks-pass "pass:$KS_PASS" --ks-key-alias rotachuva \
-  --min-sdk-version 23 --out "$OUT/RotaChuva-$VERSION.apk" "$OUT/aligned.apk"
+  --min-sdk-version 24 --out "$OUT/RotaChuva-$VERSION.apk" "$OUT/aligned.apk"
 apksigner verify --print-certs "$OUT/RotaChuva-$VERSION.apk" | head -1
 rm -f "$OUT/unsigned.apk" "$OUT/aligned.apk" "$OUT"/*.idsig
 echo "APK: $OUT/RotaChuva-$VERSION.apk"
