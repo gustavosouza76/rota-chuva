@@ -1,27 +1,60 @@
-"""Gera o ícone do app (asfalto + gota âmbar + faixa da estrada)."""
-import os, sys
-from PIL import Image, ImageDraw
+"""Gera o ícone do GS Moto (4.3): placa amarela de atenção com "GS" e gota de chuva, fundo asfalto.
 
-def icon(size):
+Uso: python3 tools/make_icon.py res
+Gera res/mipmap-*/ic_launcher.png, android/icon-512.png e os ícones do site em ../icons/
+(icon-192, icon-512, maskable-512, apple-touch-icon) e o ícone da Play Store (play-512, sem cantos).
+"""
+import os, sys
+from PIL import Image, ImageDraw, ImageFont
+
+ASPHALT, AMBER, INK = "#1d2126", "#f2a900", "#111111"
+FONTS = ["/usr/share/fonts/opentype/inter/InterDisplay-Black.otf",
+         "/usr/share/fonts/opentype/inter/InterDisplay-ExtraBold.otf",
+         "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
+
+def font(px):
+    for f in FONTS:
+        if os.path.exists(f):
+            return ImageFont.truetype(f, px)
+    return ImageFont.load_default()
+
+def icon(size, corner=0.22, scale=1.0):
+    """corner: raio dos cantos (0 = quadrado, para Play Store e ícone adaptável);
+    scale: tamanho da placa (menor no maskable, para caber na área segura)."""
     S = 4 * size
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * 0.22), fill="#1d2126")
-    # estrada em perspectiva
-    d.polygon([(S*0.30, S), (S*0.70, S), (S*0.54, S*0.58), (S*0.46, S*0.58)], fill="#3a4047")
-    for y0, y1 in ((0.62, 0.68), (0.73, 0.81), (0.87, 0.97)):
-        w = 0.006 + (y0 - 0.58) * 0.06
-        d.polygon([(S*(0.5-w), S*y0), (S*(0.5+w), S*y0), (S*(0.5+w*1.3), S*y1), (S*(0.5-w*1.3), S*y1)], fill="#f3f4f2")
-    # gota de chuva
-    cx, cy, r = S*0.5, S*0.42, S*0.15
-    d.ellipse([cx-r, cy-r, cx+r, cy+r], fill="#f2a900")
-    d.polygon([(cx-r*0.866, cy-r*0.5), (cx+r*0.866, cy-r*0.5), (cx, cy-r*2.0)], fill="#f2a900")
-    d.ellipse([cx-r*0.55, cy-r*0.25, cx-r*0.2, cy+r*0.35], fill="#ffd25e")
+    if corner: d.rounded_rectangle([0, 0, S - 1, S - 1], radius=int(S * corner), fill=ASPHALT)
+    else: d.rectangle([0, 0, S, S], fill=ASPHALT)
+    c, h = S / 2, S * 0.40 * scale            # centro e meia-diagonal da placa
+    out = [(c, c - h), (c + h, c), (c, c + h), (c - h, c)]
+    d.polygon(out, fill=INK)
+    k = h * 0.90
+    d.polygon([(c, c - k), (c + k, c), (c, c + k), (c - k, c)], fill=AMBER)
+    # "GS" em preto, um pouco acima do centro
+    f = font(int(h * 0.62))
+    bb = d.textbbox((0, 0), "GS", font=f)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    ty = c - th / 2 - bb[1] - h * 0.10
+    d.text((c - tw / 2 - bb[0], ty), "GS", font=f, fill=INK)
+    # três traços de chuva abaixo do texto
+    y0, L, w = c + h * 0.30, h * 0.20, h * 0.075
+    for dx in (-0.24, 0, 0.24):
+        x = c + dx * h
+        d.line([(x + L * 0.25, y0), (x - L * 0.25, y0 + L)], fill=INK, width=int(w))
     return im.resize((size, size), Image.LANCZOS)
 
-out = sys.argv[1]
+res = sys.argv[1]
+root = os.path.abspath(os.path.join(res, "..", ".."))
 for name, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
-    p = os.path.join(out, "mipmap-" + name)
+    p = os.path.join(res, "mipmap-" + name)
     os.makedirs(p, exist_ok=True)
     icon(px).save(os.path.join(p, "ic_launcher.png"))
-icon(512).save(os.path.join(out, "..", "icon-512.png"))
+icon(512).save(os.path.join(res, "..", "icon-512.png"))
+ic = os.path.join(root, "icons")
+icon(192).save(os.path.join(ic, "icon-192.png"))
+icon(512).save(os.path.join(ic, "icon-512.png"))
+icon(512, corner=0, scale=0.80).save(os.path.join(ic, "maskable-512.png"))
+icon(180, corner=0).convert("RGB").save(os.path.join(ic, "apple-touch-icon.png"))
+icon(512, corner=0).convert("RGB").save(os.path.join(root, "android", "play-512.png"))

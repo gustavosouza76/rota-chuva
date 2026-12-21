@@ -1,4 +1,4 @@
-/* Rota & Chuva (app Android): troca a Web Speech API do navegador pelo
+/* GS Moto (app Android): troca a Web Speech API do navegador pelo
    reconhecimento de voz e pela fala nativos do Android, que o WebView não tem.
    Injetado no <head> antes dos scripts do site. */
 (function () {

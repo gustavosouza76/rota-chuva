@@ -1,4 +1,4 @@
-/* Rota & Chuva: envio opcional das pesquisas de rota para o servidor do projeto (Firebase Firestore).
+/* GS Moto: envio opcional das pesquisas de rota para o servidor do projeto (Firebase Firestore).
    - Só envia se a pessoa marcou "Compartilhar minhas pesquisas de rota" no aviso de privacidade (rc_share = "yes").
    - Envia: código anônimo do aparelho, origem, destino, horário, distância, chance de chuva e início/fim das viagens.
    - NUNCA envia ficha médica, contatos de emergência, histórico do SOS Queda nem a localização do socorro.

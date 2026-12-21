@@ -877,9 +877,9 @@ public class SosService extends Service implements SensorEventListener, Location
                 tripKm = 0; tHint = -1; alerted.clear(); tripLine = null;
                 if (!t.has("startedAt")) {
                     t.put("startedAt", tripStart);
-                    sp.edit().putString("trip", t.toString()).apply();
+                    sp.edit().putString("trip", t.toString()).putBoolean("trip_speak", t.optBoolean("speak", true)).apply();
                     JSONObject x = t.optJSONObject("txt");
-                    if (x != null) speak(x.optString("start"), true);
+                    if (x != null && tripVoice()) speak(x.optString("start"), true);
                 }
             }
             update();
@@ -900,6 +900,9 @@ public class SosService extends Service implements SensorEventListener, Location
             for (int k = 0; k < ti.length(); k++) { htime[i][k] = ti.getLong(k); hp[i][k] = p.isNull(k) ? 0 : p.getInt(k); }
         }
     }
+
+    /** Narração dos alertas de chuva (4.3): o usuário pode desligar no app; o alarme de queda continua falando. */
+    boolean tripVoice() { return sp.getBoolean("trip_speak", true); }
 
     void tripUpdate() {
         try {
@@ -1004,7 +1007,7 @@ public class SosService extends Service implements SensorEventListener, Location
             if (fire) {
                 String hhmm = hm(ts);
                 String say = ahead < 0.05 ? txt.optString("rainHere") : ahead < 1 ? txt.optString("under1") : txt.optString("rain").replace("{km}", String.valueOf(Math.round(ahead)));
-                speak(say.replace("{p}", String.valueOf(p)).replace("{t}", hhmm), true);
+                if (tripVoice()) speak(say.replace("{p}", String.valueOf(p)).replace("{t}", hhmm), true);
                 String show = (ahead < 0.05 ? txt.optString("showHere") : txt.optString("show").replace("{km}", ahead < 1 ? "menos de 1" : String.valueOf(Math.round(ahead))))
                         .replace("{p}", String.valueOf(p)).replace("{t}", hhmm.replace(":", "h"));
                 rainNotif(show);
@@ -1027,7 +1030,7 @@ public class SosService extends Service implements SensorEventListener, Location
             } catch (Exception e) { }
         }
         if (tD - km < 0.3 && off < 0.5) {
-            if (txt != null) speak(txt.optString("arrived"), false);
+            if (txt != null && tripVoice()) speak(txt.optString("arrived"), false);
             tripStop(true);
         }
     }

@@ -1,4 +1,4 @@
-# Rota & Chuva
+# GS Moto
 
 App para motociclistas com dois módulos, publicado via GitHub Pages:
 

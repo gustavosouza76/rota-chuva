@@ -1,4 +1,4 @@
-/* Rota & Chuva — aparência (tema) escolhida pelo usuário, válida para todas as telas.
+/* GS Moto — aparência (tema) escolhida pelo usuário, válida para todas as telas.
    localStorage "rc_theme": "auto" (segue o celular), "dark", "light" ou "contrast" (alto contraste).
    Carregar no <head> de cada página, sem defer, para não piscar a cor errada. */
 (function(){

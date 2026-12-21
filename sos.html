@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SOS Queda · Rota &amp; Chuva</title>
+<title>SOS Queda · GS Moto</title>
 <meta name="description" content="SOS Queda: se você cair de moto e não responder, o app avisa sua família com a localização e deixa o SAMU 192 a um toque.">
 <meta name="theme-color" content="#e3262b" data-fixed>
 <link rel="manifest" href="manifest.webmanifest">
@@ -121,7 +121,7 @@ function permRows(){
     ["Tela cheia na tela bloqueada","para mostrar o alarme e a ficha médica",p.fsi]]:[
     ["Sensores de movimento","para perceber a queda (com o app aberto)",null],
     ["Localização","para saber a velocidade e mandar onde você está",null]];
-  const smsHelp=Q.native&&p.sms===false?`<div class="warn" style="margin-top:8px"><b>SMS bloqueado pelo Android?</b> Em apps instalados fora da Play Store, o Android trava o SMS. Libere assim: Configurações &gt; Apps &gt; Rota &amp; Chuva &gt; ⋮ (canto de cima) &gt; <b>Permitir configurações restritas</b>. Depois, Permissões &gt; SMS &gt; Permitir. Sem SMS, a tela de socorro mostra botões de WhatsApp.</div>`:"";
+  const smsHelp=Q.native&&p.sms===false?`<div class="warn" style="margin-top:8px"><b>SMS bloqueado pelo Android?</b> Em apps instalados fora da Play Store, o Android trava o SMS. Libere assim: Configurações &gt; Apps &gt; GS Moto &gt; ⋮ (canto de cima) &gt; <b>Permitir configurações restritas</b>. Depois, Permissões &gt; SMS &gt; Permitir. Sem SMS, a tela de socorro mostra botões de WhatsApp.</div>`:"";
   return smsHelp+items.map(([a,b,ok])=>`<div class="step"><div class="dot ${ok===true?"done":ok===false?"no":""}">${ok===true?"✓":ok===false?"!":"•"}</div><div><b style="font-weight:600">${a}</b><div class="small">${b}</div></div></div>`).join("");
 }
 function webNote(){
