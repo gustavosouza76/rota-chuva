@@ -56,7 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * App de teste do GS Moto: abre o site publicado num WebView e liga
+ * App GS Moto (produção, Google Play): abre o site embutido num WebView e liga
  * GPS, microfone, reconhecimento de voz e fala nativos do Android.
  * 3.0: ponte do SOS Queda e do alerta de chuva na viagem (SosService).
  */
