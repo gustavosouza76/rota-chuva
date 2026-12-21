@@ -1,4 +1,4 @@
-/* Rota & Chuva: aviso de cookies e consentimento (LGPD) + modo de consentimento do Google.
+/* GS Moto: aviso de cookies e consentimento (LGPD) + modo de consentimento do Google.
    O padrão (negado até a pessoa escolher) é definido no <head> de cada página, antes do Google Tag Manager.
    Aqui fica só o aviso e a atualização da escolha.
    Escolhas guardadas em localStorage: rc_consent = "all" | "essential", rc_consent_at = data ISO,
@@ -44,7 +44,7 @@ function open(){
   box.innerHTML='<b>Seus dados, sua escolha</b>'+
     '<p>Guardamos no seu aparelho as rotas que você consulta e suas preferências, para o app lembrar delas e funcionar sem internet. Sua ficha médica e seus contatos do SOS Queda ficam só no celular e nunca vão para servidor. '+
     'Com sua permissão, o Google Analytics usa cookies para contar as visitas. O app não tem anúncios. <a href="privacidade.html">Saiba mais</a></p>'+
-    '<label><input type="checkbox" id="rc-share"'+(getShare()?' checked':'')+'><span>Também aceito enviar minhas <b style="display:inline;font:inherit;text-transform:none;letter-spacing:0">pesquisas de rota</b> (origem, destino, horário e chuva) para o servidor do Rota &amp; Chuva, para melhorar o app. Opcional.</span></label>'+
+    '<label><input type="checkbox" id="rc-share"'+(getShare()?' checked':'')+'><span>Também aceito enviar minhas <b style="display:inline;font:inherit;text-transform:none;letter-spacing:0">pesquisas de rota</b> (origem, destino, horário e chuva) para o servidor do GS Moto, para melhorar o app. Opcional.</span></label>'+
     '<div class="row"><button type="button" class="yes">Aceitar todos</button><button type="button" class="no">Só os essenciais</button></div>';
   box.querySelector(".yes").addEventListener("click",function(){save("all")});
   box.querySelector(".no").addEventListener("click",function(){save("essential")});

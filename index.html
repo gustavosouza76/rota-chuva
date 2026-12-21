@@ -18,14 +18,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-MNLXZKDB');</script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rota &amp; Chuva</title>
+<title>GS Moto</title>
 <meta name="description" content="Planeje sua viagem de moto vendo a chance de chuva em cada trecho da rota, no horário em que você vai passar por ele.">
 <meta name="theme-color" content="#1d2126">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="tema.js"></script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Rota &amp; Chuva">
+<meta name="apple-mobile-web-app-title" content="GS Moto">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
@@ -736,11 +736,12 @@ header.top{background:var(--asphalt);color:#fff;padding:14px max(16px,env(safe-a
 .dot.a{background:var(--panel)} .dot.b{background:var(--ink)}
 input[type=text],input[type=datetime-local]{width:100%;min-width:0;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-.sugg{position:absolute;top:100%;left:20px;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
-.sugg button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+/* Sugestões de endereço (4.3): no máximo 4, uma linha cada, rolagem se faltar espaço, fecha ao tocar fora */
+.sugg{position:absolute;top:100%;left:20px;right:0;z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:min(176px,38vh);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sugg button{display:block;width:100%;text-align:left;background:none;border:0;padding:0 12px;height:44px;line-height:44px;cursor:pointer;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
 .sugg button:last-child{border-bottom:0}
 .sugg button:hover,.sugg button.on{background:var(--field)}
-.sugg small{display:block;color:var(--muted);font-size:12.5px}
+.sugg small{display:inline;color:var(--muted);font-size:12.5px;margin-left:6px}
 .ghost{background:none;border:0;color:var(--link);cursor:pointer;padding:2px 0;font-size:13.5px;align-self:flex-start}
 .swap{position:absolute;right:-2px;top:50%;}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -862,6 +863,11 @@ header.top{padding-top:10px!important}
 .tripbar .tx b{font:700 17px/1.1 var(--f-display);letter-spacing:.03em;display:block;text-transform:uppercase}
 .tripbar .sosp{font-size:12px;background:#e3262b;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .tripbar .sosp.w{background:#6b7177}
+.tripbar button.tv{background:#3a4047;padding:10px;display:grid;place-items:center}
+.tripbar button.tv .x{display:none}
+.tripbar button.tv[aria-pressed="false"]{background:#6b7177}
+.tripbar button.tv[aria-pressed="false"] .w{display:none}
+.tripbar button.tv[aria-pressed="false"] .x{display:inline}
 .tripbar button{background:#d63a2f;color:#fff;border:0;border-radius:8px;padding:10px 12px;font:700 14px/1 var(--f-body);cursor:pointer;min-height:44px}
 .rainalert{position:absolute;z-index:965;left:12px;right:12px;top:50%;transform:translateY(-50%);max-width:520px;margin:0 auto;background:#0b63b6;color:#fff;border:3px solid #fff;border-radius:16px;padding:16px 18px;font:700 26px/1.15 var(--f-display);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .rainalert small{display:block;font:500 14px/1.3 var(--f-body);margin-top:6px;opacity:.9}
@@ -880,7 +886,7 @@ header.top{padding-top:10px!important}
       <div class="sign" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><path d="M7 15a5 5 0 1 1 9.6-2H18a3.5 3.5 0 0 1 0 7H8"/><path d="M9 21l1-2M13 21l1-2"/></svg>
       </div>
-      <div class="brand"><h1 class="notranslate" translate="no">Rota &amp; Chuva</h1><p>Chance de chuva em cada trecho, na hora em que você passa por ele</p></div>
+      <div class="brand"><h1 class="notranslate" translate="no">GS Moto</h1><p>Chance de chuva em cada trecho, na hora em que você passa por ele</p></div>
       <div data-langsel style="margin-left:auto;align-self:flex-start"></div>
     </header>
 
@@ -889,7 +895,7 @@ header.top{padding-top:10px!important}
         <button type="button" class="mic" id="mic" aria-label="Falar a rota" aria-pressed="false"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
         <div class="voicetxt" aria-live="polite"><b id="mic-title">Fale a rota</b><span id="mic-hint">Toque e diga: “de Campinas até Santos, saindo às 7”</span></div>
       </div>
-      <label class="speakopt"><input type="checkbox" id="speakon" checked> Ler o resultado em voz alta</label>
+      <label class="speakopt"><input type="checkbox" id="speakon" checked> Narração: falar o resumo da rota e os alertas de chuva</label>
       <div class="field">
         <span class="label">Partida</span>
         <div class="inputrow"><span class="dot a" aria-hidden="true"></span><input type="text" id="orig" placeholder="Cidade, endereço ou lugar" aria-label="Endereço de partida"></div>
@@ -972,8 +978,8 @@ header.top{padding-top:10px!important}
 
   <main class="mapwrap">
     <div id="map" class="notranslate" translate="no" aria-label="Mapa"></div>
-    <div class="mobilehead"><span style="width:10px;height:10px;background:var(--amber);transform:rotate(45deg);display:inline-block"></span>Rota &amp; Chuva<a href="sos.html">✚ SOS</a><a href="ajuda.html" aria-label="Como usar" style="background:#2a3036">?</a></div>
-    <div class="tripbar" id="tripbar" hidden role="status"><div class="tx"><b id="trip-h">Viagem em andamento</b><span id="trip-t">Procurando o GPS…</span></div><button type="button" id="tripstop">Encerrar</button></div>
+    <div class="mobilehead"><span style="width:10px;height:10px;background:var(--amber);transform:rotate(45deg);display:inline-block"></span>GS Moto<a href="sos.html">✚ SOS</a><a href="ajuda.html" aria-label="Como usar" style="background:#2a3036">?</a></div>
+    <div class="tripbar" id="tripbar" hidden role="status"><div class="tx"><b id="trip-h">Viagem em andamento</b><span id="trip-t">Procurando o GPS…</span></div><button type="button" class="tv" id="tripvoice" aria-pressed="true" aria-label="Narração ligada. Toque para desligar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button><button type="button" id="tripstop">Encerrar</button></div>
     <div class="rainalert" id="rainalert" hidden role="alert"></div>
     <div class="mapctl">
       <div data-langsel class="light lang-mobile"></div>
@@ -1135,7 +1141,7 @@ function wireSuggest(key){
   function close(){box.hidden=true;idx=-1}
   function render(){
     box.innerHTML="";
-    items.forEach((it,i)=>{const b=document.createElement("button");b.type="button";if(i===idx)b.className="on";
+    items.forEach((it,i)=>{const b=document.createElement("button");b.type="button";if(i===idx)b.className="on";b.title=it.main+(it.sub?" · "+it.sub:"");
       const s=document.createElement("span");s.textContent=it.main;b.appendChild(s);
       if(it.sub){const sm=document.createElement("small");sm.textContent=it.sub;b.appendChild(sm)}
       b.addEventListener("mousedown",e=>{e.preventDefault();choose(i)});box.appendChild(b)});
@@ -1143,13 +1149,15 @@ function wireSuggest(key){
   }
   function choose(i){const it=items[i];if(!it)return;picked[key]=it;inp.value=it.main+(it.sub?" — "+it.sub:"");close();placePicked(key);}
   inp.addEventListener("input",()=>{picked[key]=null;clearTimeout(t);const q=inp.value.trim();if(q.length<3){items=[];render();return}
-    t=setTimeout(async()=>{const my=++seq;try{const r=await geocode(q);if(my!==seq)return;items=r;idx=-1;render()}catch(e){}},350)});
+    t=setTimeout(async()=>{const my=++seq;try{const r=await geocode(q);if(my!==seq)return;items=r.slice(0,4);idx=-1;render()}catch(e){}},350)});
   inp.addEventListener("keydown",e=>{if(box.hidden)return;
     if(e.key==="ArrowDown"){idx=Math.min(items.length-1,idx+1);render();e.preventDefault()}
     else if(e.key==="ArrowUp"){idx=Math.max(0,idx-1);render();e.preventDefault()}
     else if(e.key==="Enter"&&idx>=0){choose(idx);e.preventDefault()}
     else if(e.key==="Escape"){close()}});
   inp.addEventListener("blur",()=>setTimeout(close,150));
+  /* Toque fora da caixa (mapa, outro campo, tela) fecha as sugestões; no celular o campo nem sempre perde o foco. */
+  document.addEventListener("pointerdown",e=>{if(!box.hidden&&!box.contains(e.target)&&e.target!==inp)close()},true);
 }
 /* Mostra o ponto escolhido no mapa e, com saída e destino definidos, calcula a rota sozinho */
 const pickLayer=L.layerGroup().addTo(map);
@@ -1505,7 +1513,7 @@ const PHR={
     today:"",tomorrow:"amanhã ",fail:"Não consegui calcular essa rota. Tente de novo.",
     nothing:"Não entendi o destino. Diga, por exemplo: de Campinas até Santos.",
     tripRain:(km,p,t)=>"Atenção, chuva "+(km===0?"no trecho atual":km===-1?"em menos de 1 quilômetro":"em "+km+" quilômetros")+", chance de "+p+" por cento, por volta das "+t+".",
-    tripStart:"Viagem iniciada. Vou avisar se houver chuva no caminho.",arrived:"Você chegou. Viagem encerrada."},
+    tripStart:"Viagem iniciada. Vou avisar se houver chuva no caminho.",arrived:"Você chegou. Viagem encerrada.",narrOn:"Narração ligada."},
   en:{h:n=>n+(n===1?" hour":" hours"),m:n=>n+" minutes",and:" and ",
     route:(a,b,km,d)=>"Route from "+a+" to "+b+": "+km+" kilometers, about "+d+".",
     dep:(t,day,arr)=>"Leaving "+day+"at "+t+", arriving at "+arr+".",
@@ -1517,7 +1525,7 @@ const PHR={
     today:"",tomorrow:"tomorrow ",fail:"I couldn't calculate this route. Please try again.",
     nothing:"I didn't get the destination. Say, for example: from Campinas to Santos.",
     tripRain:(km,p,t)=>"Attention, rain "+(km===0?"on this stretch":km===-1?"in less than 1 kilometer":"in "+km+" kilometers")+", "+p+" percent chance, around "+t+".",
-    tripStart:"Trip started. I will warn you if there is rain ahead.",arrived:"You have arrived. Trip ended."},
+    tripStart:"Trip started. I will warn you if there is rain ahead.",arrived:"You have arrived. Trip ended.",narrOn:"Narration on."},
   es:{h:n=>n+(n===1?" hora":" horas"),m:n=>n+" minutos",and:" y ",
     route:(a,b,km,d)=>"Ruta de "+a+" a "+b+": "+km+" kilómetros, unas "+d+".",
     dep:(t,day,arr)=>"Saliendo "+day+"a las "+t+", llegada a las "+arr+".",
@@ -1529,7 +1537,7 @@ const PHR={
     today:"",tomorrow:"mañana ",fail:"No pude calcular esta ruta. Inténtalo de nuevo.",
     nothing:"No entendí el destino. Di, por ejemplo: de Campinas a Santos.",
     tripRain:(km,p,t)=>"Atención, lluvia "+(km===0?"en este tramo":km===-1?"en menos de 1 kilómetro":"en "+km+" kilómetros")+", probabilidad de "+p+" por ciento, hacia las "+t+".",
-    tripStart:"Viaje iniciado. Te avisaré si hay lluvia en el camino.",arrived:"Has llegado. Viaje terminado."}
+    tripStart:"Viaje iniciado. Te avisaré si hay lluvia en el camino.",arrived:"Has llegado. Viaje terminado.",narrOn:"Narración activada."}
 };
 const T=()=>PHR[LANG];
 function durSpoken(s){const m=Math.max(1,Math.round(s/60)),h=Math.floor(m/60),r=m%60,P=T();return h?P.h(h)+(r?P.and+P.m(r):""):P.m(r)}
@@ -1537,8 +1545,12 @@ function dayWord(d){const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x
 const synth=window.speechSynthesis||null;
 function pickVoice(){if(!synth)return null;const vs=synth.getVoices().filter(v=>v.lang&&v.lang.replace("_","-").toLowerCase().startsWith(SPEECH_LANG.slice(0,2)));
   return vs.find(v=>v.lang.replace("_","-")===SPEECH_LANG&&/google|natural|luciana|francisca|felipe/i.test(v.name))||vs.find(v=>v.lang.replace("_","-")===SPEECH_LANG)||vs[0]||null}
-function say(text){
+/* Narração (4.3): uma só chave liga e desliga a fala do resumo, das respostas por voz e dos alertas de chuva.
+   O botão "Ouvir resumo" fala mesmo com a narração desligada, porque é um pedido direto. O alarme do SOS Queda não depende dela. */
+function narrOn(){return prefs.speak!==false}
+function say(text,force){
   if(!synth||!text)return;
+  if(!force&&!narrOn())return;
   synth.cancel();
   /* Divide em frases: o Chrome corta falas longas. */
   const parts=text.match(/[^.!?]+[.!?]?/g)||[text];
@@ -1556,10 +1568,18 @@ function summaryText(L){
   if(bi){if(bi.same)s+=" "+P.same;else{const d=new Date(bi.best.t);s+=" "+P.better(hm(d),dayWord(d),hm(new Date(bi.best.arr)),bi.best.mx,bi.curMax)}}
   return s;
 }
-function speakSummary(L){if(L)say(summaryText(L))}
-$("say").addEventListener("click",()=>{if(last){speakSummary(last);track("voice_summary")}});
-$("speakon").checked=store.get("speak")!==false;
-$("speakon").addEventListener("change",e=>{store.set("speak",e.target.checked);if(!e.target.checked&&synth)synth.cancel()});
+function speakSummary(L,force){if(L)say(summaryText(L),force)}
+$("say").addEventListener("click",()=>{if(last){speakSummary(last,true);track("voice_summary")}});
+function setNarr(on){
+  prefs.speak=!!on;savePrefs();
+  $("speakon").checked=!!on;
+  const b=$("tripvoice");if(b){b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Narração ligada. Toque para desligar":"Narração desligada. Toque para ligar")}
+  if(!on&&synth)synth.cancel();
+  const N=window.RCNative;if(N&&typeof N.tripSpeak==="function"){try{N.tripSpeak(!!on)}catch(e){}}
+}
+$("speakon").addEventListener("change",e=>{setNarr(e.target.checked);track(e.target.checked?"narration_on":"narration_off")});
+$("tripvoice").addEventListener("click",()=>{const on=!narrOn();setNarr(on);if(on)say(T().narrOn);track(on?"narration_on":"narration_off")});
+setNarr(narrOn());
 if(!synth)$("say").hidden=true;
 
 /* Entende frases como “de Campinas até Santos”, “rota de Campinas pra Santos amanhã às 7”, “para Santos”. */
@@ -1652,8 +1672,6 @@ function toggleListen(){
   try{showErr("");rec.start()}catch(e){setMic(false);noSR()}
 }
 $("mic").addEventListener("click",toggleListen);
-$("speakon").checked=prefs.speak!==false;
-$("speakon").addEventListener("change",()=>{prefs.speak=$("speakon").checked;savePrefs()});
 $("micfab").addEventListener("click",toggleListen);
 
 /* ---------- Radar RainViewer ---------- */
@@ -1776,7 +1794,7 @@ function tripPayload(L,M){
   for(let i=0;i<M.c.length;i+=step){c.push([+M.c[i][0].toFixed(5),+M.c[i][1].toFixed(5)]);cum.push(+M.cum[i].toFixed(3))}
   const li=M.c.length-1;if((li%step)!==0){c.push([+M.c[li][0].toFixed(5),+M.c[li][1].toFixed(5)]);cum.push(+M.cum[li].toFixed(3))}
   const P=T();
-  return {coords:c,cum,segs:M.segs,tk:M.tk,D:M.D,hs:tripHs(L),min:TRIP_MIN,ahead:TRIP_AHEAD,near:TRIP_NEAR,lang:SPEECH_LANG,speak:true,
+  return {coords:c,cum,segs:M.segs,tk:M.tk,D:M.D,hs:tripHs(L),min:TRIP_MIN,ahead:TRIP_AHEAD,near:TRIP_NEAR,lang:SPEECH_LANG,speak:narrOn(),
     txt:{rain:P.tripRain("{km}","{p}","{t}"),rainHere:P.tripRain(0,"{p}","{t}"),under1:P.tripRain(-1,"{p}","{t}"),start:P.tripStart,arrived:P.arrived,
       show:"Atenção, chuva em {km} km, chance de {p}%, por volta das {t}",showHere:"Atenção, chuva no trecho atual, chance de {p}%, por volta das {t}",dest:L.b.main||"destino"}};
 }
@@ -1789,7 +1807,7 @@ function tripStart(){
   if(trip.native){try{NT.tripStart(JSON.stringify(tripPayload(L,M)))}catch(e){trip.native=false}}
   if(!trip.native){
     if(!navigator.geolocation){showErr("Este aparelho não informa a localização, então não dá para acompanhar a viagem.");tripStop();return}
-    trip.watch=navigator.geolocation.watchPosition(webTripTick,err=>{if(err.code===1){showErr("Sem permissão de localização: libere o GPS para o Rota e Chuva acompanhar a viagem.");tripStop()}},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+    trip.watch=navigator.geolocation.watchPosition(webTripTick,err=>{if(err.code===1){showErr("Sem permissão de localização: libere o GPS para o GS Moto acompanhar a viagem.");tripStop()}},{enableHighAccuracy:true,maximumAge:5000,timeout:30000});
     if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{if(trip)trip.wake=w;else w.release()}).catch(()=>{});
     say(T().tripStart);
   }

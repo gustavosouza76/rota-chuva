@@ -1,4 +1,4 @@
-# Rota & Chuva + SOS Queda — app Android (4.1, Google Play)
+# GS Moto + SOS Queda — app Android (4.1, Google Play)
 
 App Android simples que abre o site publicado (https://gustavosouza76.github.io/rota-chuva/)
 dentro de um WebView e liga os recursos do celular:

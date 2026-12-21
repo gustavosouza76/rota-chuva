@@ -56,7 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * App de teste do Rota & Chuva: abre o site publicado num WebView e liga
+ * App de teste do GS Moto: abre o site publicado num WebView e liga
  * GPS, microfone, reconhecimento de voz e fala nativos do Android.
  * 3.0: ponte do SOS Queda e do alerta de chuva na viagem (SosService).
  */
@@ -414,7 +414,7 @@ public class MainActivity extends Activity implements SosService.Listener {
                 + "<style>body{background:#1d2126;color:#e9ebe8;font:16px sans-serif;display:grid;place-items:center;"
                 + "min-height:90vh;text-align:center;margin:0;padding:24px}a{display:inline-block;margin-top:18px;"
                 + "background:#f2a900;color:#1b1f23;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600}</style>"
-                + "</head><body><div><h2>Sem conexão</h2><p>O Rota &amp; Chuva precisa de internet para buscar a rota e a previsão.</p>"
+                + "</head><body><div><h2>Sem conexão</h2><p>O GS Moto precisa de internet para buscar a rota e a previsão.</p>"
                 + "<a href='" + START_URL + "'>Tentar de novo</a></div></body></html>";
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
@@ -607,6 +607,12 @@ public class MainActivity extends Activity implements SosService.Listener {
         public void tripUpdate(String json) {
             SosService.prefs(MainActivity.this).edit().putString("trip_hs", json).apply();
             if (SosService.inst != null) SosService.cmd(MainActivity.this, "trip_update", null, false);
+        }
+
+        /** Narração (4.3): liga ou desliga a fala dos alertas de chuva da viagem, mesmo com a viagem em andamento. */
+        @JavascriptInterface
+        public void tripSpeak(boolean on) {
+            SosService.prefs(MainActivity.this).edit().putBoolean("trip_speak", on).apply();
         }
 
         @JavascriptInterface public void tripStop() { if (SosService.inst != null) SosService.cmd(MainActivity.this, "trip_stop", null, false); }

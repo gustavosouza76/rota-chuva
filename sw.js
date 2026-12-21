@@ -1,10 +1,10 @@
-/* Rota & Chuva: service worker para funcionar sem internet.
+/* GS Moto: service worker para funcionar sem internet.
    - Páginas do site: rede primeiro (até 4 s), cópia salva se a conexão cair.
    - Imagens do mapa (CARTO, Esri, OSM): cópia salva primeiro, rede se não tiver. Limite de MAX_TILES imagens.
    - Fontes do Google: cópia salva, atualizada em segundo plano.
    - Rota e previsão NÃO passam por aqui: o próprio app guarda o resultado no aparelho (IndexedDB).
    - Analytics, APIs e o servidor de pesquisas (Firebase) não são guardados. */
-const VERSION="4.2.0";
+const VERSION="4.3.0";
 const SHELL="rc-shell-"+VERSION, TILES="rc-tiles-v1", FONTS="rc-fonts-v1";
 const MAX_TILES=2500;
 const SHELL_FILES=["./","index.html","lang.js","consent.js","sos.html","sos.js","tema.js","nuvem.js","ajuda.html","manifest.webmanifest",
