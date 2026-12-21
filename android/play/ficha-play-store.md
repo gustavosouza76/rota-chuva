@@ -3,7 +3,7 @@
 Preparado em 21/12/2026. Nada foi publicado na loja.
 
 ## Nome do app (até 30 caracteres)
-GS Moto: chuva na rota e SOS
+GS Moto: clima na rota e SOS
 
 ## Descrição curta (até 80 caracteres)
 Chuva em cada trecho da rota, alerta por voz e SOS Queda. Grátis, sem anúncios.
@@ -49,7 +49,7 @@ Versão 4.3: o app agora se chama GS Moto, com ícone novo. Narração liga e de
 
 ## Imagens
 • Ícone 512 x 512: play-512.png (nesta pasta e no repositório em android/play/).
-• Imagem de destaque 1024 x 500 e 5 capturas 1080 x 1920: no Canva (links no chat) e exportadas nesta pasta.
+• Imagem de destaque 1024 x 500 e 6 capturas 1080 x 1920: no Canva (links no chat) e exportadas nesta pasta.
 • Capturas cruas do app: android/play/capturas/ no repositório. Foram feitas com uma rota de exemplo (Campinas a Santos) e mapa simplificado; se quiser, troque por capturas do seu celular.
 
 ## Categoria e dados
